@@ -203,6 +203,50 @@ def connection_parameters(dsn):
     return p
 
 
+def read_migration_connection():
+    """Private, retryable input. Separate fields avoid password URI-encoding errors."""
+    import getpass
+    from psycopg.conninfo import make_conninfo
+    candidate=os.getenv('PLATECOACH_MIGRATION_DATABASE_URL')
+    for attempt in range(4):
+        if candidate is None:
+            candidate=getpass.getpass('PostgreSQL connection VALUE (hidden; Enter for separate host/password): ')
+        value=candidate.strip()
+        # Clipboard copies sometimes include literal PowerShell/string quotes.
+        if len(value)>1 and value[0]==value[-1] and value[0] in ('"',"'"):
+            value=value[1:-1].strip()
+        try:
+            if not value or value.casefold()=='details':
+                print('Use your existing direct/session-pooler database HOST on port 5432. Enter the database password separately; no URI encoding is needed.')
+                host=getpass.getpass('Supabase database host only (hidden): ').strip().lower()
+                direct=host==f'db.{TARGET}.supabase.co'
+                require(direct or bool(re.fullmatch(r'[a-z0-9.-]+\.pooler\.supabase\.com',host)),
+                        'Enter only the target direct hostname or existing Supabase session-pooler hostname; no URL, port or path.')
+                password=getpass.getpass('Existing postgres database password (raw, not URI-encoded; hidden): ')
+                require(bool(password) and password not in ('[YOUR-PASSWORD]','YOUR_PASSWORD','<password>'),
+                        'The actual existing database password is required; placeholders are not accepted.')
+                value=make_conninfo(host=host,port='5432',dbname='postgres',
+                    user='postgres' if direct else f'postgres.{TARGET}',password=password)
+            elif value.startswith(('https://','http://','sb_','eyJ')):
+                raise StopDeployment('This prompt needs a PostgreSQL database connection, not the Supabase web URL, publishable key, secret key or JWT.')
+            elif value.startswith(('psql ','$env:','PLATECOACH_MIGRATION_DATABASE_URL=')):
+                raise StopDeployment('Paste only the connection value, not a terminal command, assignment or variable name.')
+            elif value in ('\\','PLATECOACH_MIGRATION_DATABASE_URL'):
+                raise StopDeployment('A placeholder or variable name is not a database connection value.')
+            params=connection_parameters(value)
+            ca_file=os.getenv('PLATECOACH_MIGRATION_CA_FILE')
+            if ca_file:
+                require(Path(ca_file).is_file(),'PLATECOACH_MIGRATION_CA_FILE must identify an existing trusted CA certificate file.')
+                params['sslrootcert']=ca_file
+            require(bool(params.get('password')),'The connection has no database password. Press Enter on retry to enter it separately.')
+            return params
+        except StopDeployment as error:
+            print(str(error))  # Only fixed messages; never echo input/parser details.
+            if attempt==3:raise StopDeployment('Private database input could not be validated. No network or hosted writes were attempted.') from None
+            print('Retry privately, or press Enter to provide the host and password separately. Do not paste credentials into chat.')
+            candidate=None
+
+
 def schema_state(db, *, canonical=True):
     """Stable definition/permission snapshot, not application rows or secrets."""
     queries={
@@ -919,9 +963,229 @@ def configure_runtime(*,rotate=True,test_hosted=False,preferences=False):
         return 2
 
 
+DEMO_FILE='202611300001_isolated_demo_sessions.sql'
+DEMO_SHA='b96fd3d0bfae232a927dd7cec843af610ba5f7f509a6b96a5ed5f70a0de30fe1'
+RENDER_DEMO_SERVICE='srv-dc6kr2navr4c73bjhg90'
+
+
+def demo_migration():
+    raw=(ROOT/'supabase/migrations'/DEMO_FILE).read_bytes()
+    manifest=json.loads((ROOT/'supabase/pending-demo.json').read_text())
+    require(hashlib.sha256(raw).hexdigest()==DEMO_SHA and manifest['sha256']==DEMO_SHA
+            and manifest['file']==DEMO_FILE,'Isolated demo migration differs from its reviewed pin.')
+    return ('202611300001',DEMO_FILE,raw.decode('utf-8-sig'))
+
+
+def execute_demo_migration(db,body):
+    """Execute the exact pinned file, reporting its failed public SQL statement."""
+    require(hashlib.sha256((ROOT/'supabase/migrations'/DEMO_FILE).read_bytes()).hexdigest()==DEMO_SHA,'Demo SQL pin differs.')
+    head,separator,tail=body.partition('end $$;')
+    require(bool(separator),'Pinned demo DO boundary differs.')
+    statements=[head+separator]+[s.strip()+';' for s in tail.split(';') if s.strip()]
+    actor=db.execute('select current_user').fetchone()[0]
+    actor_label=actor if actor=='postgres' else 'non-postgres migration identity'
+    for number,statement in enumerate(statements,1):
+        clean=re.sub(r'--[^\n]*','',statement).strip()
+        try:db.execute(statement)
+        except psycopg.errors.InsufficientPrivilege as error:
+            # SQL comes exclusively from the hash-pinned, credential-free file.
+            reason=getattr(error.diag,'message_primary','')
+            known=('permission denied to create role','permission denied for schema public',
+                   'permission denied for database postgres','must be owner of table serving_foods',
+                   'must be owner of table serving_catalog_releases','must be owner of table food_catalog_sources')
+            detail=reason if reason in known else 'Server permission detail suppressed; inspect the reported pinned statement.'
+            raise StopDeployment(f'PostgreSQL42501; effective role={actor_label}; pinned demo statement {number}: {clean} Missing permission: {detail} Transaction will roll back.') from None
+
+
+def verify_demo_schema(db):
+    from platecoach_api.hosted_demo import validate_runtime
+    role='platecoach_demo_runtime'
+    require(db.execute("select relrowsecurity,relforcerowsecurity,relowner<>%s::regrole from pg_class where oid='platecoach_demo.sessions'::regclass",(role,)).fetchone()==(True,True,True),
+            'Demo session RLS or ownership is unsafe.')
+    objects=db.execute("select c.relname,c.relkind from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='platecoach_demo' and c.relkind in ('r','p','v','m','f') order by 1").fetchall()
+    require(objects==[('sessions','r')],'Unexpected objects exist in the private demo schema.')
+    require(db.execute("select count(*) from pg_policies where schemaname='platecoach_demo' and tablename='sessions'").fetchone()[0]==1,
+            'Unexpected demo isolation policies.')
+    require(not db.execute("select exists(select 1 from pg_namespace where nspname='platecoach_demo' and (has_schema_privilege('anon',oid,'USAGE') or has_schema_privilege('authenticated',oid,'USAGE')))").fetchone()[0],
+            'Demo schema is exposed to direct API roles.')
+    db.execute('set local role platecoach_demo_runtime')
+    try:
+        validate_runtime(db)
+        require(not db.execute("select exists(select 1 from pg_namespace where nspname not like 'pg_%' and nspname<>'information_schema' and has_schema_privilege(current_user,oid,'CREATE'))").fetchone()[0],
+                'Demo role can create database objects.')
+        require(db.execute('select count(*) from platecoach_demo.sessions').fetchone()[0]==0,
+                'Demo records visible without a session namespace.')
+        for table in ('serving_foods','serving_catalog_releases','food_catalog_sources'):
+            require(not db.execute("select has_table_privilege(current_user,%s,'INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER')",('public.'+table,)).fetchone()[0],
+                    'Demo role can modify catalogue data.')
+        release=db.execute('select id,expected_foods from public.serving_catalog_releases where status=%s',('published',)).fetchall()
+        require(release==[(CATALOGUE_RELEASE,13648)] or
+                (len(release)==1 and str(release[0][0])==CATALOGUE_RELEASE and release[0][1]==13648),
+                'Expected published USDA release is not visible to the demo role.')
+        require(db.execute('select count(*) from public.serving_foods where release_id=%s',(CATALOGUE_RELEASE,)).fetchone()[0]==13648,
+                'Published USDA visibility is incomplete.')
+    finally:db.execute('reset role')
+
+
+def demo_baseline(db,migrations):
+    expected=[(v,n,PINS[n]) for v,n,_ in migrations]
+    actual=db.execute('select version,name,sha256 from platecoach_migrations.applied order by version').fetchall()
+    pref=preference_migration()
+    with_preference=expected+[(pref[0],pref[1],PREFERENCE_SHA)]
+    demo=demo_migration();entry=(demo[0],demo[1],DEMO_SHA)
+    require(actual in (expected,with_preference,expected+[entry],with_preference+[entry]),
+            'Hosted migration history differs; no existing migration will be executed or adopted.')
+    require(history(db)==[(r[0],) for r in actual],'Hosted migration ledgers disagree.')
+    recorded=db.execute('select target_ref,schema_sha256 from platecoach_migrations.deployment where singleton').fetchone()
+    require(recorded and recorded[0]==TARGET,'Committed target identity differs.')
+    require(170000<=db.info.server_version<180000,'Reviewed PostgreSQL 17 required.')
+    reconcile_fingerprint(db,recorded[1],schema_state(db))
+    applied=actual[-1]==entry
+    if applied:verify_demo_schema(db)
+    else:
+        require(db.execute("select to_regclass('platecoach_demo.sessions'),to_regrole('platecoach_demo_runtime')").fetchone()==(None,None),
+                'Untracked demo storage or role exists; refusing adoption or reset.')
+    return applied
+
+
+def render_http_failure(response,action):
+    """Fixed diagnostics only: never emit response bodies, headers or credentials."""
+    status=response.status_code
+    hint={401:'API key was not accepted. Use the actual Render API key value, not its name or a Supabase key.',
+          403:'Permission denied. The key needs Services Read, environment/secret Write and Deploys Run in the workspace containing platecoach-api.',
+          404:'Service not visible. Check that the key belongs to the workspace containing srv-dc6kr2navr4c73bjhg90.',
+          429:'Render rate limit reached. Wait before retrying.',
+          402:'Render requested billing authorization. Stop; paid services are excluded.'}.get(status,
+          'Render returned an unexpected HTTP response. No raw server details are emitted.')
+    return f'Render {action} failed; HTTP {status}. '+hint
+
+
+def configure_render_demo():
+    """Owner-run private credential input; only the new demo role and exact free service."""
+    import getpass,logging
+    from psycopg import sql
+    from psycopg.conninfo import make_conninfo
+    import requests
+    stage='private credential input';committed=False
+    pool=None;logger=logging.getLogger('psycopg.pool');prior_logging=logger.disabled
+    try:
+        require(sys.stdin.isatty(),'Use an interactive terminal; credentials must not be redirected.')
+        admin=read_migration_connection();migrations=load_migrations(approved_only=True);demo=demo_migration()
+        api='https://api.render.com/v1/services/'+RENDER_DEMO_SERVICE
+        stage='read-only Render identity and free plan verification'
+        token=os.getenv('RENDER_API_KEY')
+        for attempt in range(3):
+            token=(token or getpass.getpass('Render API key VALUE (hidden; exact free service only): ')).strip()
+            if len(token)>1 and token[0]==token[-1] and token[0] in ('"',"'"):token=token[1:-1].strip()
+            if token.lower().startswith('bearer '):token=token[7:].strip()
+            require(bool(token) and '\r' not in token and '\n' not in token,'A single Render API key value is required.')
+            headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
+            response=requests.get(api,headers=headers,timeout=30,allow_redirects=False)
+            if response.status_code==200:break
+            message=render_http_failure(response,'service lookup')
+            if response.status_code not in (401,403,404) or attempt==2:raise StopDeployment(message)
+            print(message)
+            print('Retry only the API key privately; database input is retained in memory. No database connection or writes attempted.')
+            token=None
+        service=response.json()
+        require(service.get('id')==RENDER_DEMO_SERVICE and service.get('name')=='platecoach-api'
+                and service.get('type')=='web_service' and service.get('branch')=='fresh-main'
+                and service.get('repo','').removesuffix('.git')=='https://github.com/noirwave-void/platecoach'
+                and service.get('serviceDetails',{}).get('plan')=='free','Render service identity, source or free plan differs.')
+        stage='read-only Supabase baseline reconciliation'
+        with psycopg.connect(**admin,autocommit=True) as db:
+            with db.transaction():
+                db.execute('set transaction read only')
+                applied=demo_baseline(db,migrations)
+            password=getpass.getpass('platecoach_demo_runtime '+('existing' if applied else 'new')+' password (hidden): ')
+            require(len(password)>=24 and '\x00' not in password,'Demo role password must contain at least 24 characters.')
+            if not applied:
+                require(password==getpass.getpass('Repeat new demo password: '),'Passwords differ; no writes performed.')
+                print('Only the pinned isolated synthetic-demo storage migration and its new restricted login will be applied. No original migrations, catalogue changes or existing-password rotation.')
+                confirmation=f'CONNECT DEMO {TARGET} TO RENDER {RENDER_DEMO_SERVICE}'
+                require(input('Type '+confirmation+': ').strip()==confirmation,'Confirmation differs; no writes performed.')
+                stage='atomic isolated demo storage and restricted login configuration'
+                with db.transaction():
+                    require(db.execute('select pg_try_advisory_xact_lock(61128002)').fetchone()[0],'Another schema operation is active.')
+                    require(not demo_baseline(db,migrations),'Demo state changed; rerun with its existing password.')
+                    stage='PostgreSQL17 non-inheriting creator verification access'
+                    db.execute("set local createrole_self_grant='set'")
+                    stage='pinned isolated demo migration execution'
+                    execute_demo_migration(db,demo[2])
+                    stage='new demo login configuration'
+                    verifier=db.pgconn.encrypt_password(password.encode(),b'platecoach_demo_runtime',b'scram-sha-256').decode()
+                    db.execute(sql.SQL('alter role platecoach_demo_runtime login password {}').format(sql.Literal(verifier)))
+                    stage='restricted demo role and schema verification'
+                    verify_demo_schema(db)
+                    db.execute('insert into supabase_migrations.schema_migrations(version,statements,name) values(%s,%s,%s)',(demo[0],[demo[2]],demo[1]))
+                    db.execute('insert into platecoach_migrations.applied(version,name,sha256) values(%s,%s,%s)',(demo[0],demo[1],DEMO_SHA))
+                    db.execute('update platecoach_migrations.deployment set schema_sha256=%s where singleton',(fingerprint(schema_state(db)),))
+                committed=True
+            with db.transaction():
+                db.execute('set transaction read only');require(demo_baseline(db,migrations),'Demo migration tracking failed.')
+        role='platecoach_demo_runtime'
+        params={k:admin[k] for k in ('host','port','dbname') if k in admin}
+        params.update(user=role if admin['host']==f'db.{TARGET}.supabase.co' else role+'.'+TARGET,
+                      password=password,sslmode='verify-full',sslrootcert=admin.get('sslrootcert','system'))
+        pem=None
+        if params['sslrootcert']!='system':
+            import ssl
+            pem=Path(params['sslrootcert']).read_text(encoding='ascii')
+            require(len(pem)<=262144 and 'PRIVATE KEY' not in pem,'Only the public CA certificate bundle may be transferred to Render.')
+            ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=pem)
+        runtime=make_conninfo(**params)
+        stage='restricted runtime connection and actual USDA catalogue verification'
+        from platecoach_api.runtime_db import create_runtime_pool
+        from platecoach_api.hosted_demo import load_hosted_foods,validate_runtime
+        variable='PLATECOACH_DEMO_DATABASE_URL';previous=os.environ.get(variable)
+        logger.disabled=True
+        try:
+            os.environ[variable]=runtime;pool=create_runtime_pool('demo')
+            # Direct connection retains the actual TLS/auth exception, which a
+            # background pool retry would otherwise replace with PoolTimeout.
+            stage='dedicated runtime TLS/authentication and role verification'
+            with psycopg.connect(**params,autocommit=True,connect_timeout=15) as direct:validate_runtime(direct)
+            stage='published USDA catalogue verification'
+            pool.open();pool.wait(timeout=30)
+            foods,total=load_hosted_foods(pool)
+            require((total,len(foods))==(13648,13588),'Actual published USDA counts differ.')
+        finally:
+            if pool is not None:pool.close();pool=None
+            if previous is None:os.environ.pop(variable,None)
+            else:os.environ[variable]=previous
+        stage='secure transfer of the dedicated runtime connection to Render'
+        render_runtime=make_conninfo(**dict(params,sslrootcert='system'))
+        response=requests.put(api+'/env-vars/PLATECOACH_DEMO_DATABASE_URL',headers=headers,json={'value':render_runtime},timeout=30)
+        require(response.status_code==200,render_http_failure(response,'secret update')+' Rerun with the SAME demo password.')
+        if pem:
+            response=requests.put(api+'/env-vars/PLATECOACH_DEMO_CA_PEM',headers=headers,json={'value':pem},timeout=30)
+            require(response.status_code==200,render_http_failure(response,'public CA transfer')+' Reuse the SAME demo password on retry.')
+        stage='requesting free Render deployment'
+        response=requests.post(api+'/deploys',headers=headers,json={'clearCache':'do_not_clear'},timeout=30)
+        require(response.status_code in (200,201),render_http_failure(response,'deploy request')+' Database and secret are configured; resume from Render.')
+        print('Verified Supabase target, committed history, isolated demo RLS and dedicated runtime; USDA 13648 foods / 13588 complete.')
+        print('Exact free Render service configured and deploy requested: https://platecoach-api.onrender.com')
+        print('Existing runtime passwords, seven baseline migrations, pending preference migration and published catalogue preserved. No credentials printed or saved locally.')
+        return 0
+    except KeyboardInterrupt:
+        print('Interrupted. Reconcile the tracked demo migration before retrying; keep the entered demo password if committed.');return 130
+    except Exception as error:
+        print('STOP during '+stage+'.')
+        if isinstance(error,StopDeployment):print(str(error))
+        elif getattr(error,'sqlstate',None)=='42501':
+            print('PostgreSQL permission denied; SQLSTATE=42501. The named SQL stage was denied; this is not a firewall or password diagnosis. Transactional demo changes were not committed unless explicitly reported committed.')
+        else:
+            from diagnose_supabase_connection import safe_error
+            print(json.dumps(safe_error(error),sort_keys=True))
+        print('New demo storage/login committed; retry with its SAME entered password.' if committed else 'No existing runtime passwords rotated. No automatic reset or migration replay.')
+        return 2
+    finally:logger.disabled=prior_logging
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     mode_args=parser.add_mutually_exclusive_group()
+    mode_args.add_argument('--connect-render-demo',action='store_true',help='Privately configure only isolated demo storage/login and the exact owner-approved free Render service; no baseline replay, import or existing-password rotation.')
     mode_args.add_argument('--setup',action='store_true',help='Explicitly approve schema, compact import, USDA source approval and publication together.')
     mode_args.add_argument('--resume-setup',action='store_true',help='Resume the already-authorized exact setup; requires all seven committed migrations and never executes migration SQL.')
     mode_args.add_argument('--check-only',action='store_true',help='Read-only rollback/state and preflight verification; no migrations or import.')
@@ -931,6 +1195,7 @@ def main(argv=None):
     mode_args.add_argument('--resume-hosted-tests',action='store_true',help='Resume authorized hosted integration checks using existing runtime passwords; never rotates passwords.')
     parser.add_argument('--test-hosted',action='store_true',help='Use two existing authorized test accounts entered privately; write marked test records and verify restart.')
     args=parser.parse_args(argv)
+    if args.connect_render_demo:return configure_render_demo()
     if args.integrate_preferences:return configure_runtime(rotate=False,test_hosted=True,preferences=True)
     if args.configure_runtime or args.start_runtime or args.resume_hosted_tests:
         return configure_runtime(rotate=args.configure_runtime,test_hosted=args.test_hosted or args.resume_hosted_tests)

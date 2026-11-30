@@ -1,8 +1,23 @@
 from types import SimpleNamespace
+from pathlib import Path
+import requests
+import re
 
 import pytest
 
 from platecoach_api import runtime_db as runtime
+
+
+def test_demo_public_ca_is_materialized_for_render_without_weakening_tls(monkeypatch):
+    pem=re.search(r'-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----',Path(requests.certs.where()).read_text(),re.S).group(0)+'\n'
+    monkeypatch.setenv('PLATECOACH_DEMO_CA_PEM',pem)
+    monkeypatch.setenv('PLATECOACH_DEMO_DATABASE_URL',configuration('demo'))
+    monkeypatch.setattr(runtime,'ConnectionPool',lambda **kwargs:SimpleNamespace(**kwargs))
+    pool=runtime.create_runtime_pool('demo')
+    try:
+        assert pool.kwargs['sslmode']=='verify-full'
+        assert Path(pool.kwargs['sslrootcert']).read_text()==pem
+    finally:pool._platecoach_public_ca.cleanup()
 
 
 def configuration(purpose='recommendation',user=None,host=None):

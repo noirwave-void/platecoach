@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import re
+import importlib
 import pytest
 import psycopg
 from psycopg import sql
@@ -123,3 +124,44 @@ def test_native_model_progress_rollback_is_atomic(database):
             assert store.read('personalization') is None
             assert store.read('session')=={'synthetic':True}
     finally:NAMESPACE.reset(binding);connection_pool.close()
+
+
+def test_native_guarded_demo_verification_and_tracked_resume(database,monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT/'scripts'))
+    deploy=importlib.import_module('deploy_supabase_schema')
+    with psycopg.connect(database[0],autocommit=True) as db,db.transaction(force_rollback=True):
+        deploy.verify_demo_schema(db)
+        migrations=deploy.load_migrations(approved_only=True)
+        deploy.track(db,migrations)
+        for version,name,body,sha in [(*deploy.preference_migration(),deploy.PREFERENCE_SHA),(*deploy.demo_migration(),deploy.DEMO_SHA)]:
+            db.execute('insert into platecoach_migrations.applied(version,name,sha256) values(%s,%s,%s)',(version,name,sha))
+            db.execute('insert into supabase_migrations.schema_migrations(version,statements,name) values(%s,%s,%s)',(version,[body],name))
+        assert deploy.demo_baseline(db,migrations) is True
+        for mutation in ('alter table platecoach_demo.sessions disable row level security',
+                         'grant select on public.workout_sessions to platecoach_demo_runtime',
+                         'grant pg_read_all_stats to platecoach_demo_runtime',
+                         "create policy unsafe_demo_read on platecoach_demo.sessions for select to platecoach_demo_runtime using(true)"):
+            with db.transaction(force_rollback=True):
+                db.execute(mutation)
+                with pytest.raises((deploy.StopDeployment,RuntimeError)):deploy.verify_demo_schema(db)
+
+
+def test_native_non_superuser_creator_requires_explicit_set_access(database):
+    with psycopg.connect(database[0],autocommit=True) as db,db.transaction(force_rollback=True):
+        creator=db.execute("select rolname from pg_roles where rolname like 'validation_migrator_%' and rolcreaterole and not rolsuper limit 1").fetchone()[0]
+        db.execute(sql.SQL('set session authorization {}').format(sql.Identifier(creator)))
+        assert db.execute('select rolsuper from pg_roles where rolname=current_user').fetchone()[0] is False
+        for setting in ('','set'):
+            name='demo_creator_regression_'+uuid4().hex[:10]
+            db.execute('select set_config(%s,%s,true)',('createrole_self_grant',setting))
+            db.execute(sql.SQL('create role {} nologin noinherit nosuperuser nobypassrls nocreaterole nocreatedb').format(sql.Identifier(name)))
+            if not setting:
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    with db.transaction():db.execute(sql.SQL('set local role {}').format(sql.Identifier(name)))
+            else:
+                edges=db.execute('select inherit_option,set_option from pg_auth_members where member=current_user::regrole and roleid=%s::regrole',(name,)).fetchall()
+                assert edges and all(not edge[0] for edge in edges) and any(edge[1] for edge in edges)
+                db.execute(sql.SQL('set local role {}').format(sql.Identifier(name)))
+                assert db.execute('select current_user').fetchone()[0]==name
+                assert not db.execute("select has_table_privilege(current_user,'public.workout_sessions','SELECT,INSERT,UPDATE,DELETE')").fetchone()[0]
+                db.execute('reset role')
