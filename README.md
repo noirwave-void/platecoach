@@ -1,5 +1,7 @@
 # PlateCoach
 
+The public presentation uses isolated temporary sessions on free Render. Demo logs and learned preferences may reset after server restarts. It bundles the permitted compact USDA serving catalogue and uses no Supabase credentials. Existing Supabase integration is preserved for future use.
+
 A presentation prototype for nutrition tracking and an individual, explainable
 food-preference learner. React/Vite, FastAPI, deterministic nutrition arithmetic,
 real USDA ingredient measurements, and a regularized pairwise logistic model.

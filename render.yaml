@@ -5,7 +5,7 @@ services:
     plan: free
     branch: fresh-main
     buildCommand: pip install './backend[demo]'
-    startCommand: python -m uvicorn platecoach_api.hosted_demo:create_hosted_demo_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    startCommand: python -m uvicorn platecoach_api.ephemeral_demo:create_ephemeral_demo_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
     healthCheckPath: /health/live
     autoDeployTrigger: off
     envVars:
@@ -15,8 +15,6 @@ services:
         value: "1"
       - key: PLATECOACH_DEMO_HOSTED
         value: "1"
-      - key: PLATECOACH_DEMO_DATABASE_URL
-        sync: false
       - key: PLATECOACH_DEMO_ALLOWED_ORIGINS
         sync: false
       - key: OPENBLAS_NUM_THREADS

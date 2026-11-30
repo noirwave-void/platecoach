@@ -1,5 +1,15 @@
 # PlateCoach Iteration Log
 
+
+## Owner deadline override: temporary public demo — 2026-11-30
+
+Owner explicitly stops Supabase credential work and authorizes ephemeral isolated Render sessions plus bundled permitted USDA snapshot. Implemented explicit ephemeral_demo factory with per-capability SQLite files in a process temporary directory,256bit session capabilities,no database connection or credentials. Retains original engines,18 ingredient-verified meals,all4 dietary patterns and UI. Bundled unmodified13648 USDA serving rows as978174-byte gzip with provenance/hash; local master/raw/staged data preserved. Clear restart-reset disclosure added. Full backend293 passed/40 skipped;frontend48 andbuild passed;ephemeral journey verifies genuine3-choice learning,idempotency,two-session isolation and reset after new app. Existing Supabase infrastructure and pinned migrations untouched. Next:publish,change Render start command,verify public backend,then Vercel and livebrowserjourney.
+
+
+## Restricted-only Render resume — 2026-11-30
+
+Repeated administrative password rejection blocks the original guarded migration workflow. Added --resume-render-demo to the SAME script: requests only existing host,committed platecoach_demo_runtime password and Render API key. Never calls read_migration_connection,opens admin connection,reads private migration ledgers or executes migrations/password SQL. Preserves explicit target/user/TLS/free-service guards,CA handling,actual published catalogue count verification and secret transfer/deploy. Runtime now also requires the existing demo table to have enabled and forced RLS; missing/unsafe storage fails closed with no repair. Owner-confirmed commit is not independently represented as a ledger verification in this path. This is a restricted application connection,not privileged application credentials. Next owner credential action is --resume-render-demo in CA-configured terminal; then Renderhealth,Vercelbrowserverification.
+
 Actual CA-fix validation: complete backend290 passed,40 skipped,3 existing warnings(35.17s);native PostgreSQL17 demo suite5 passed(18.12s). No hosted retry or credential rotation performed.
 
 

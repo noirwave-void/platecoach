@@ -6,7 +6,7 @@ import { demoSessionToken, demoApiOrigin } from './demoSession.js';
 export const PRESENTATION = import.meta.env.VITE_PRESENTATION_MODE === "1";
 const API_ORIGIN=demoApiOrigin(import.meta.env.VITE_DEMO_API_ORIGIN||'');
 export const HOSTED_PRESENTATION=Boolean(API_ORIGIN);
-export const DEMO_STORAGE_LABEL=HOSTED_PRESENTATION?'Saved to Supabase demo':'Saved to local database';
+export const DEMO_STORAGE_LABEL=HOSTED_PRESENTATION?'Saved · temporary demo':'Saved to local database';
 export async function demoRequest(path, options = {}) {
   let response;
   try {
@@ -14,7 +14,7 @@ export async function demoRequest(path, options = {}) {
       signal: AbortSignal.timeout(HOSTED_PRESENTATION?90000:30000), ...options, headers: { "Content-Type": "application/json", "X-PlateCoach-Demo": "synthetic-presentation", ...(HOSTED_PRESENTATION?{'X-PlateCoach-Session':demoSessionToken()}:{}), ...options.headers },
     });
   } catch {
-    throw new Error(HOSTED_PRESENTATION?'The free demonstration backend is waking up or did not respond. Wait a moment, then retry; your saved session remains in Supabase.':"The local backend did not respond. Keep the presentation terminal open, wait for its ready message, then try again.");
+    throw new Error(HOSTED_PRESENTATION?'The free demonstration backend is waking up or did not respond. Wait a moment, then retry; demo data may reset after a server restart.':"The local backend did not respond. Keep the presentation terminal open, wait for its ready message, then try again.");
   }
   if (!response.ok) {
     let detail;try{detail=(await response.json()).detail;}catch{/* proxy failures may not be JSON */}

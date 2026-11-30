@@ -14,9 +14,9 @@ def service(deploy,**changes):
             'branch':'fresh-main','repo':'https://github.com/noirwave-void/platecoach',
             'serviceDetails':{'plan':'free'},**changes}
 
-@pytest.mark.parametrize('applied',[False,True])
+@pytest.mark.parametrize('applied,resume_only',[(False,False),(True,False),(True,True)])
 @pytest.mark.parametrize('custom_ca',[False,True])
-def test_private_configuration_tracks_only_demo_and_reuses_existing_password(deploy,monkeypatch,capsys,applied,custom_ca,tmp_path):
+def test_private_configuration_tracks_only_demo_and_reuses_existing_password(deploy,monkeypatch,capsys,applied,resume_only,custom_ca,tmp_path):
     import requests,psycopg
     from platecoach_api import runtime_db,hosted_demo
     password='private-demo-password-32-characters';token='private-render-key'
@@ -27,7 +27,9 @@ def test_private_configuration_tracks_only_demo_and_reuses_existing_password(dep
     for variable in ('PLATECOACH_MIGRATION_DATABASE_URL','PLATECOACH_DEMO_DATABASE_URL','RENDER_API_KEY','PGOPTIONS','PGHOSTADDR','PGSERVICE'):
         monkeypatch.delenv(variable,raising=False)
     monkeypatch.setattr(deploy.sys,'stdin',SimpleNamespace(isatty=lambda:True))
-    inputs=iter([dsn,token,password]+([] if applied else [password]))
+    inputs=iter(([f'db.{deploy.TARGET}.supabase.co',password,token] if resume_only else [dsn,token,password]+([] if applied else [password])))
+    if resume_only:
+        monkeypatch.setattr(deploy,'read_migration_connection',lambda:pytest.fail('Restricted resume must never request administrative credentials'))
     monkeypatch.setattr('getpass.getpass',lambda prompt:next(inputs))
     monkeypatch.setattr('builtins.input',lambda prompt:f'CONNECT DEMO {deploy.TARGET} TO RENDER {deploy.RENDER_DEMO_SERVICE}')
     class Transaction:
@@ -54,7 +56,8 @@ def test_private_configuration_tracks_only_demo_and_reuses_existing_password(dep
     monkeypatch.setattr(requests,'get',lambda *a,**k:SimpleNamespace(status_code=200,json=lambda:service(deploy)))
     monkeypatch.setattr(requests,'put',lambda url,**k:transferred.append((url,k)) or SimpleNamespace(status_code=200))
     monkeypatch.setattr(requests,'post',lambda *a,**k:SimpleNamespace(status_code=201))
-    assert deploy.configure_render_demo()==0
+    assert deploy.configure_render_demo(resume_only=resume_only)==0
+    if resume_only:assert all(c['user']=='platecoach_demo_runtime' for c in connections)
     assert transferred[0][0].endswith('/'+deploy.RENDER_DEMO_SERVICE+'/env-vars/PLATECOACH_DEMO_DATABASE_URL')
     runtime=transferred[0][1]['json']['value']
     assert 'user=platecoach_demo_runtime' in runtime and password in runtime and 'sslmode=verify-full' in runtime

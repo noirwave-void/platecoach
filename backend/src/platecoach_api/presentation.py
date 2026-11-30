@@ -67,10 +67,12 @@ class DemoStore:
         self.context.state=IndividualState()
 
 
-def load_foods():
-    path=ROOT/'data/serving/usda-final-v1/foods.jsonl'
+def load_foods(path=None):
+    path=path or ROOT/'data/serving/usda-final-v1/foods.jsonl'
     if not path.is_file():raise RuntimeError('Validated USDA serving snapshot is missing: data/serving/usda-final-v1/foods.jsonl')
-    rows=[json.loads(line) for line in path.open(encoding='utf-8')]
+    import gzip
+    with (gzip.open(path,'rt',encoding='utf-8') if path.suffix=='.gz' else path.open(encoding='utf-8')) as source:
+        rows=[json.loads(line) for line in source]
     foods=[]
     for row in rows:
         if any(row['nutrients'][k] is None for k in NUTRIENTS):continue

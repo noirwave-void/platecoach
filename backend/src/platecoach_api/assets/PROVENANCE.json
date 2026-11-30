@@ -1,0 +1,7 @@
+{
+  "source": "Validated USDA compact serving snapshot, usda-final-v1",
+  "foods": 13648,
+  "sha256_uncompressed": "807ef595f62ebab09ba3924108ac8fea650ebb8eccc0ab3f5c11ad33bef107df",
+  "rights": "USDA government-source records only; no Food.com data or weights",
+  "storage": "Only this serving snapshot bundled; original/master datasets preserved locally"
+}

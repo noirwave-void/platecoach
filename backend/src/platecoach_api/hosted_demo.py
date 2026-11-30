@@ -89,6 +89,8 @@ def validate_runtime(db):
       from pg_roles r where rolname=current_user''').fetchone()
     if not role or role[0]!='platecoach_demo_runtime' or any(role[1:]):
         raise RuntimeError('Dedicated restricted demo runtime role required.')
+    if db.execute("select relrowsecurity,relforcerowsecurity from pg_class where oid=to_regclass('platecoach_demo.sessions')").fetchone()!=(True,True):
+        raise RuntimeError('Committed demo storage with forced RLS is required; no automatic creation or repair.')
     if db.execute("select has_schema_privilege(current_user,'platecoach_private','USAGE')").fetchone()[0]:
         raise RuntimeError('Demo runtime must not access genuine preference storage.')
     for name in ('profiles','meals','meal_items','weight_logs','workout_sessions'):
