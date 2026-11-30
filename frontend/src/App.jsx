@@ -165,7 +165,7 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
       {view === "training" && <TrainingView personal={personal} workouts={session.workouts} onAdd={addWorkout} onEdit={entry=>setWorkoutDraft({entry})} onDelete={deleteWorkout}/>}
       {view === "progress" && <ProgressView personal={personal} meals={session.meals} date={date} weights={session.weights} workouts={session.workouts} onAddWeight={addWeight} onEditWeight={entry => setWeightDraft({ entry })} onDeleteWeight={deleteWeight} onAddWorkout={addWorkout} onEditWorkout={entry => setWorkoutDraft({ entry })} onDeleteWorkout={deleteWorkout}/>}
     </main>
-    <BottomNav active={view} onNavigate={setView} onAdd={() => setShowActions(true)}/>
+    <BottomNav personal={personal} active={view} onNavigate={setView} onAdd={() => setShowActions(true)}/>
     {profileEditor&&<ProfileEditor kind={profileEditor} session={session} onClose={()=>setProfileEditor(null)} onSave={next=>{setSession(next);setProfileEditor(null);}}/>}
     {mealDraft && <MealEditor isNew={!session.meals.some(m=>m.id===mealDraft.meal?.id)} catalog={catalog} initialMeal={mealDraft.meal} onCancel={() => setMealDraft(null)} onSave={saveMeal} onSaveCustomFood={saveCustomFood}/>}
     {showActions && <AddActionSheet onClose={() => setShowActions(false)} onAddMeal={addMeal} onAddWeight={addWeight} onAddWorkout={addWorkout}/>}
