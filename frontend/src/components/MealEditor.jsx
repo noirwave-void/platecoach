@@ -1,22 +1,31 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDialogFocus } from "../lib/useDialogFocus.js";
+import { useMemo, useState } from "react";
 import CustomFoodForm from "./CustomFoodForm.jsx";
+import { PRESENTATION } from "../api/demo.js";
+import { searchFoods } from "../lib/foodSearch.js";
+import { localDateKey } from "../lib/prototype.js";
 import {
   calculateFoodNutrition,
   calculateMealTotals,
   createFoodItem,
   FOOD_UNITS,
   NUTRIENT_FIELDS,
+  validateFoodQuantity,
 } from "../lib/mealNutrition.js";
+import { isValidDateKey, validateMealRecord } from "../lib/prototype.js";
 
 const MEAL_TYPES = ["Breakfast", "Lunch", "Dinner", "Snack"];
 const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
 function display(value) {
-  return decimal.format(value);
+  return decimal.format(Number.isFinite(Number(value)) ? Number(value) : 0);
 }
 
-export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onSaveCustomFood }) {
+export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onSaveCustomFood, isNew = false }) {
+  const dialog=useDialogFocus(onCancel);
   const [name, setName] = useState(initialMeal?.name ?? MEAL_TYPES[0]);
+  const [title, setTitle] = useState(initialMeal?.title ?? "");
+  const [mealDate, setMealDate] = useState(initialMeal?.localDate ?? localDateKey());
   const [customName, setCustomName] = useState(
     initialMeal && !MEAL_TYPES.includes(initialMeal.name) ? initialMeal.name : "",
   );
@@ -25,35 +34,32 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
   const [selectedFoodId, setSelectedFoodId] = useState("");
   const [quantity, setQuantity] = useState("100");
   const [error, setError] = useState("");
+  const [quantityError, setQuantityError] = useState("");
   const [showCustomForm, setShowCustomForm] = useState(false);
 
   const allFoods = catalog;
   const selectedFood = allFoods.find((food) => food.id === selectedFoodId) ?? null;
   const suggestions = useMemo(() => {
-    const search = query.trim().toLocaleLowerCase();
-    return search ? allFoods.filter((food) => food.name.toLocaleLowerCase().includes(search)).slice(0, 8) : [];
+    return searchFoods(allFoods,query);
   }, [allFoods, query]);
-  const preview = selectedFood && Number(quantity) >= 0 && Number.isFinite(Number(quantity))
-    ? calculateFoodNutrition(selectedFood, Number(quantity))
-    : null;
-  const mealTotals = calculateMealTotals(items);
+  const quantityCheck = selectedFood ? validateFoodQuantity(selectedFood, quantity) : { valid: false, error: "Select a food first." };
+  let preview = null;
+  if (selectedFood && quantityCheck.valid) {
+    try { preview = calculateFoodNutrition(selectedFood, quantityCheck.quantity); } catch { preview = null; }
+  }
+  let mealTotals = { calories: 0, protein: 0, carbohydrates: 0, fat: 0 };
+  try { mealTotals = calculateMealTotals(items); } catch { /* Invalid drafts stay visible and are rejected on save. */ }
   const mealName = name === "custom" ? customName.trim() : name;
   const selectableUnits = selectedFood
     ? FOOD_UNITS.find((unit) => unit.value === selectedFood.unit)
     : null;
 
-  useEffect(() => {
-    function closeOnEscape(event) {
-      if (event.key === "Escape") onCancel();
-    }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onCancel]);
 
   function selectFood(food) {
     setSelectedFoodId(food.id);
     setQuery(food.name);
     setQuantity(String(food.unit === "g" || food.unit === "ml" ? 100 : 1));
+    setQuantityError("");
     setError("");
   }
 
@@ -62,24 +68,26 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
     if (!selectedFood) {
       setError(allFoods.length
         ? "Select a food from the suggestions before adding it."
-        : "No verified foods are available yet. Add a custom food using trusted label values.");
+      : "No foods are available yet. Add a custom food using values from a source you trust.");
       return;
     }
-    if (!Number.isFinite(Number(quantity)) || Number(quantity) <= 0) {
-      setError("Quantity must be greater than zero.");
+    const validation = validateFoodQuantity(selectedFood, quantity);
+    if (!validation.valid) {
+      setQuantityError(validation.error);
+      setError(validation.error);
       return;
     }
-    setItems((current) => [...current, createFoodItem(selectedFood, quantity)]);
+    try { setItems((current) => [...current, createFoodItem(selectedFood, validation.quantity)]); }
+    catch (cause) { setError(cause.message || "This food could not be added safely."); return; }
     setSelectedFoodId("");
     setQuery("");
     setQuantity("100");
+    setQuantityError("");
     setError("");
   }
 
   function updateQuantity(id, nextQuantity) {
-    setItems((current) => current.map((item) =>
-      item.id === id ? { ...item, quantity: nextQuantity } : item,
-    ));
+    setItems((current) => current.map((item) => item.id === id ? { ...item, quantity: nextQuantity } : item));
   }
 
   function removeItem(id) {
@@ -96,7 +104,16 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
       setError("Add at least one food to this meal before saving.");
       return;
     }
-    onSave({ id: initialMeal?.id ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name: mealName, items });
+    if (!isValidDateKey(mealDate)) {
+      setError("Choose a valid meal date.");
+      return;
+    }
+    const validation = validateMealRecord({ name: mealName, items });
+    if (!validation.valid) {
+      setError(validation.error);
+      return;
+    }
+    onSave({ id: initialMeal?.id ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name: mealName, title: title.trim(), localDate: mealDate, items });
   }
 
   function customFoodSaved(food) {
@@ -109,12 +126,12 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onCancel();
     }}>
-      <section className="meal-editor modal-panel" aria-labelledby="meal-editor-title" aria-modal="true" role="dialog">
+      <section ref={dialog} className="meal-editor modal-panel" aria-labelledby="meal-editor-title" aria-modal="true" role="dialog">
         <header className="modal-panel__header">
           <div>
             <span className="eyebrow">MEAL BUILDER</span>
-            <h2 id="meal-editor-title">{initialMeal ? "Edit meal" : "Add a meal"}</h2>
-            <p>Choose foods and portions. Meal nutrition is calculated from each food’s saved basis.</p>
+            <h2 id="meal-editor-title">{initialMeal ? (isNew ? "Review meal" : "Edit meal") : "Add a meal"}</h2>
+            <p>{PRESENTATION ? "Search the USDA catalogue. Adjust grams or choose a documented portion; your meal updates instantly." : "Choose foods and portions. Values are calculated from saved food records; demo catalogue entries are illustrative only."}</p>
           </div>
           <button aria-label="Close meal editor" className="icon-button" onClick={onCancel} type="button">×</button>
         </header>
@@ -122,7 +139,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
         {showCustomForm ? (
           <CustomFoodForm onCancel={() => setShowCustomForm(false)} onSave={customFoodSaved} />
         ) : (
-          <form onSubmit={saveMeal}>
+          <form noValidate onSubmit={saveMeal}>
             <div className="meal-editor__meal-name">
               <label className="field">
                 <span>Meal</span>
@@ -137,12 +154,14 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                   <input maxLength="40" onChange={(event) => setCustomName(event.target.value)} required value={customName} />
                 </label>
               )}
+              <label className="field"><span>Meal date</span><input onChange={event => setMealDate(event.target.value)} required type="date" value={mealDate}/></label>
+              <label className="field"><span>Optional dish name</span><input maxLength="60" onChange={event => setTitle(event.target.value)} placeholder="e.g. Dal and rice" value={title}/></label>
             </div>
 
             <section className="food-picker" aria-labelledby="food-picker-title">
               <div className="food-picker__heading">
                 <h3 id="food-picker-title">Add food</h3>
-                <span>{allFoods.length} saved foods</span>
+                <span>{allFoods.length.toLocaleString()} {PRESENTATION ? "USDA / saved foods" : "demo / saved foods"}</span>
               </div>
               <label className="field">
                 <span>Search foods</span>
@@ -166,17 +185,17 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                   {suggestions.map((food) => (
                     <li key={food.id} role="option" aria-selected={selectedFoodId === food.id}>
                       <button onClick={() => selectFood(food)} type="button">
-                        <span>{food.name}</span><small>per {food.basisAmount} {food.unit}</small>
+                        <span title={food.description}>{food.name}</span><small>{food.source === "demo" ? "DEMO · " : food.source === "user" ? "YOUR FOOD · " : food.source + " · "}per {food.basisAmount} {food.unit}</small>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
               {query.trim() && !suggestions.length && !selectedFood && (
-                <p className="food-picker__empty" role="status">“{query}” isn’t in the verified food data. PlateCoach won’t guess its nutrition.</p>
+                <p className="food-picker__empty" role="status">No matches for “{query}”. Try fewer words, or add a custom food from a source you trust.</p>
               )}
               {!allFoods.length && (
-                <p className="food-picker__source-note">No verified general-food records were included in the project assets. You can add a custom food from trusted label values below.</p>
+                <p className="food-picker__source-note">Food values entered here are illustrative demo data, not verified nutrition information. You can add a custom food from a source you trust below.</p>
               )}
 
               {selectedFood && (
@@ -187,8 +206,15 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                       <span className="sr-only">Quantity in {selectedFood.unit}</span>
                       <input
                         aria-label={`Quantity in ${selectedFood.unit}`}
+                        aria-invalid={!quantityCheck.valid}
+                        max={quantityCheck.max}
                         min="0.1"
-                        onChange={(event) => setQuantity(event.target.value)}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setQuantity(value);
+                          setQuantityError(validateFoodQuantity(selectedFood, value).error || "");
+                          setError("");
+                        }}
                         step="any"
                         type="number"
                         value={quantity}
@@ -196,6 +222,8 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                       <span>{selectableUnits?.value ?? selectedFood.unit}</span>
                     </label>
                   </div>
+                  {quantityError && <small className="field-error" role="alert">{quantityError}</small>}
+                  {selectedFood.portions?.some(p=>Number(p.gram_weight)>0)&&<label className="field"><span>USDA portion reference</span><select value="" onChange={e=>{if(e.target.value){setQuantity(e.target.value);setQuantityError("");}}}><option value="">Choose a source portion, or enter grams</option>{selectedFood.portions.filter(p=>Number(p.gram_weight)>0).map((p,i)=><option key={i} value={p.gram_weight}>{p.amount} {p.description||p.measure_unit||"source portion"} · {p.gram_weight} g</option>)}</select></label>}
                   {preview && (
                     <div className="nutrition-preview" aria-live="polite">
                       {NUTRIENT_FIELDS.map(({ key, label, unit }) => (
@@ -203,7 +231,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                       ))}
                     </div>
                   )}
-                  <button className="button button--primary" onClick={addSelectedFood} type="button">Add food</button>
+                  <button className="button button--primary" disabled={!quantityCheck.valid} onClick={addSelectedFood} type="button">Add food</button>
                 </div>
               )}
               <button className="text-button" onClick={() => setShowCustomForm(true)} type="button">
@@ -221,12 +249,17 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
               {items.length ? (
                 <ul className="meal-draft__items">
                   {items.map((item) => {
-                    const rowTotals = calculateFoodNutrition(item, item.quantity);
+                    const itemCheck = validateFoodQuantity(item, item.quantity);
+                    let rowTotals = { calories: 0, protein: 0, carbohydrates: 0, fat: 0 };
+                    if (itemCheck.valid) {
+                      try { rowTotals = calculateFoodNutrition(item, itemCheck.quantity); } catch { /* Display zero until the invalid quantity is corrected. */ }
+                    }
                     return (
                       <li className="meal-draft-item" key={item.id}>
                         <div className="meal-draft-item__main">
                           <strong>{item.foodName}</strong>
                           {item.source === "user" && <small>Custom food</small>}
+                          {item.source === "demo" && <small>Illustrative demo value</small>}
                           {item.source === "legacy" && <small>Previous session entry</small>}
                         </div>
                         {item.source !== "legacy" ? (
@@ -234,8 +267,10 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                             <span className="sr-only">{item.foodName} quantity</span>
                             <input
                               aria-label={`${item.foodName} quantity`}
+                              aria-invalid={!itemCheck.valid}
+                              max={itemCheck.max}
                               min="0.1"
-                              onChange={(event) => updateQuantity(item.id, event.target.value === "" ? "" : Number(event.target.value))}
+                              onChange={(event) => updateQuantity(item.id, event.target.value)}
                               step="any"
                               type="number"
                               value={item.quantity}
@@ -243,6 +278,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                             <span>{item.unit}</span>
                           </label>
                         ) : <span className="meal-draft-item__quantity">Previous entry</span>}
+                        {!itemCheck.valid && <small className="field-error quantity-error" role="alert">{itemCheck.error}</small>}
                         <div className="meal-draft-item__nutrition">
                           <strong>{display(rowTotals.calories)} kcal</strong>
                           <small>P {display(rowTotals.protein)} · C {display(rowTotals.carbohydrates)} · F {display(rowTotals.fat)} g</small>

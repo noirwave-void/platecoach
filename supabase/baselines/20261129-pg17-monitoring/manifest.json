@@ -1,0 +1,19 @@
+{
+  "baseline": "20261129-pg17-monitoring",
+  "postgres_major": 17,
+  "extension": "pg_stat_statements 1.11",
+  "authorization": "Owner-authorized local correction of unapplied baseline; no hosted writes",
+  "superseded_foundation": {
+    "file": "baselines/20261128-pg18/202611270001_secure_database_foundation.sql",
+    "sha256": "8599c2723f25bf1433f6991261b3633fb2baec20615637f2b143a54b04c35760"
+  },
+  "migrations": {
+    "202611050001_phase2_schema.sql": "e4d0e12a8719e763b8ba889630d83c7b1e083919df71265ccef829f51b13b80a",
+    "202611220001_food_catalog.sql": "193db04ad1158e3f4f8fa008fdcb35b437c225186d3efa20b9e8a66a7ba5abae",
+    "202611270001_secure_database_foundation.sql": "1dc3139fe3860c5a608eb1a4e6b22652646a3c7f6eef6783e7428d950221c4cc",
+    "202611270002_recommendation_events_and_preferences.sql": "3320279902d80391bbaf3eb02b83a359a12ceddaf82b782955bcb993221b62f9",
+    "202611280001_compact_serving_catalog.sql": "ff1c3e0491dbc7c11e0042f34fedb8e8335365d43f617be36ce50ed0d0086f6c",
+    "202611280002_serving_history_references.sql": "2cc40c2e88710ffe2eb482aeaa2e1daaaf3d301913991b6e1e4889431413e25c",
+    "202611280003_runtime_permissions.sql": "b4e385ce19648320bf18f667690a08da7a71e1934eda108839f394353f17033b"
+  }
+}

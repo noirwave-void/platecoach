@@ -1,0 +1,32 @@
+{
+  "authorization_id": "OWNER-ML07-2026-11-29",
+  "approved_by": "project owner via ML-07 user request",
+  "date": "2026-11-29",
+  "source": "Restrain only",
+  "source_sha256": "1f5c9f5015aa5709dae8dcbba1178b1e4fb4500b8a940f0aa60eb6b308b7edd1",
+  "rights_status": "approved",
+  "rights_evidence_id": "ML06_QUALIFICATION.md + archived OSF wsqyn/drvms CC BY 4.0 and consent evidence",
+  "protocol_status": "approved",
+  "protocol_id": "ML06-RESTRAIN-v1-PROPOSED",
+  "protocol_sha256": "6bad6c21bd8ed726c633f260eac3f6179c92d4e1021c57672d66ea9e8c248849",
+  "policy_sha256": "150b722a29476819d76cde70e0bda3d67a868f5bfa04fd5374c97fcb8b596039",
+  "approved_modes": [
+    "cross_sectional"
+  ],
+  "permitted_uses": [
+    "training",
+    "evaluation"
+  ],
+  "evaluation_scope": "local validation only",
+  "allowed_partitions": [
+    "train",
+    "validation_food",
+    "validation_user",
+    "validation_both"
+  ],
+  "locked_test_access_approved": false,
+  "production_deployment": false,
+  "public_model_distribution": false,
+  "other_datasets": false,
+  "attribution": "Randle, Duarte, Maizey, Tzavella, Adams, Chambers (2022), Restrain Food Database, OSF wsqyn/drvms, CC BY 4.0; adaptations: pseudonymization, minimized fields, fixed splits, learned experimental models; no endorsement."
+}

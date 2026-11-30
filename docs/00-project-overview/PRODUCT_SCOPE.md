@@ -57,8 +57,8 @@
 ## Product and research constraints
 
 - Dataset choice is open. Investigate alternative food/recipe datasets and workout/recovery sources for nutrition coverage, interactions/preferences, size/quality, licensing/access, and algorithm suitability. Assess whether combining datasets is meaningful. Food.com is not mandatory; preserve existing Food.com assets as candidates until assessment. Never fabricate data or model results.
-- Supabase is the preferred candidate for authentication, PostgreSQL, and persistence, but must be compared on suitability, security/isolation, scalability, pricing, developer experience, operations, and lock-in. Final selection requires owner approval.
-- The existing React/Vite app is assessment evidence only. Compare extending, refactoring, and rebuilding; recommendation and selection are reserved for G6.
+- G6 owner-approved architecture uses Supabase Auth and PostgreSQL/RLS as the central authentication and application-data platform, with Supabase Storage for permitted assets only when needed and FastAPI for authoritative calculations/recommendations. Project provisioning, region/terms and production use remain gated by due diligence and RG-07; do not add a second application data store without a justified approved architecture decision.
+- The existing React/Vite app was assessment evidence for G6. G6 approved a focused refactor with incremental TypeScript for new/refactored modules; preserve current functionality. Implementation remains milestone-gated.
 - Security, privacy, and handling of sensitive personal data are product requirements to elaborate before implementation.
 - No public production deployment or real-user data collection is authorized by the product vision approval.
 

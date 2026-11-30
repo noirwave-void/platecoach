@@ -1,0 +1,5 @@
+{
+  "status": "superseded unapplied baseline; original PostgreSQL 18 validation evidence retained",
+  "sha256": "8599c2723f25bf1433f6991261b3633fb2baec20615637f2b143a54b04c35760",
+  "migration": "202611270001_secure_database_foundation.sql"
+}

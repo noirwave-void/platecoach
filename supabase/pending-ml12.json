@@ -1,0 +1,22 @@
+{
+  "version": "202611290001",
+  "file": "202611290001_individual_preference_state.sql",
+  "sha256": "4154b4b309c86945d8e3a66e2a99cb704c87a60b8d47eba25cdd41570e892918",
+  "status": "owner authorized; hosted execution suspended for presentation sprint",
+  "required_baseline": "20261129-pg17-role-creator",
+  "requires": [
+    "explicit separate owner approval",
+    "separate tracking and expected-role/schema reconciliation"
+  ],
+  "experimental_beta_enabled": false,
+  "native_validation": "PostgreSQL 17 existing complete baseline: forced RLS, two-user isolation and protected-data denial passed in rollback-only transaction, 2026-11-29",
+  "ml14_local_validation": {
+    "evidence": "data/ml14/results.json",
+    "postgres_major": 17,
+    "full_chain": 8,
+    "two_owner_rls": true,
+    "hosted_schema_verified": false
+  },
+  "runtime_login_requirement": "Separate platecoach_preference_writer LOGIN NOINHERIT, no privileged attributes, membership only in platecoach_preference_runtime. Provision password separately.",
+  "authorization_reference": "Owner authorization in this chat, 2026-11-30; subsequent 12-hour prototype directive pauses hosted work."
+}

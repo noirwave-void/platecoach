@@ -1,0 +1,55 @@
+{
+  "created": "2026-11-30",
+  "method": "Original OpenAI built-in image_gen outputs, ingredient-specific prompts; locally JPEG encoded for web delivery. Existing six PNG originals preserved.",
+  "usage": "Illustrative meal photography, not exact portions or nutritional evidence. No third-party source photographs or remote image requests.",
+  "assets": [
+    {
+      "file": "chana-chawal.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Cooked chickpeas, cooked white rice and chopped raw red tomato in distinct sections of a charcoal ceramic bowl; a tiny scatter of cumin seeds. No curry sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "rajma-chawal.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Cooked red kidney beans beside cooked white rice with chopped raw red tomato and a tiny scatter of cumin seeds, an ivory ceramic bowl. No sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "dal-palak.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Cooked brown lentils with soft boiled spinach, a side of cooked white rice and a few cumin seeds, a matte charcoal bowl. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "tofu-palak.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Plain firm white tofu cubes with soft boiled spinach and cooked white rice, a few cumin seeds, an ivory bowl. No paneer or cream. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "aloo-chana.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Boiled potato pieces, cooked chickpeas, chopped raw cucumber with peel and chopped raw red tomato, a fresh simple salad in a charcoal bowl. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "khichdi-bowl.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. A home-style thick mixed cooked white rice and brown lentil khichdi bowl with a little soft boiled spinach and a few cumin seeds. No oil or ghee, no garnish, ivory bowl. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "paneer-palak.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. White paneer cheese cubes with soft boiled spinach beside cooked white rice and a few cumin seeds, charcoal ceramic bowl. No cream or sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "dahi-chana.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Cooked chickpeas and chopped raw cucumber with peel folded into plain whole-milk yogurt with a few cumin seeds, an ivory ceramic bowl. No mint or herbs. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "egg-chana.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Two hard-boiled eggs sliced, cooked chickpeas, cooked white rice and chopped raw red tomato, arranged in a charcoal bowl. No sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "egg-palak.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Three hard-boiled eggs halved on a warm gray plate alongside soft boiled spinach, cooked white rice and a few cumin seeds. No sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "chicken-chana.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Sliced roasted skinless chicken breast, cooked chickpeas, cooked white rice and chopped raw tomato, an ivory ceramic bowl. No oil or sauce. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    },
+    {
+      "file": "salmon-rice.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset: PlateCoach local meal card photograph. Cooked wild salmon fillet, cooked white rice and fresh raw broccoli florets, a charcoal ceramic bowl. No lemon, oil, butter or sauces. Premium natural editorial food photography, physically realistic food textures. Single dish fills a square frame, overhead three-quarter angle, dark charcoal stone table, soft warm daylight upper left, consistent restrained series. Only specified ingredients. No hands, cutlery, additional toppings, herbs, words, logos or watermark. An approximate illustrative serving, not a nutrient measurement."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+import {useId,useRef} from 'react';
+import {Icon} from './PrototypeShell.jsx';
+import {DIETARY_PATTERNS,normalizeDietaryPattern} from '../lib/dietary.js';
+
+export default function DietaryPreferenceCards({value,onChange,compact=false}){
+  const id=useId(),buttons=useRef([]),selected=normalizeDietaryPattern(value);
+  return <fieldset className={`dietary-picker${compact?' dietary-picker--compact':''}`}><legend>Dietary preference</legend><p id={id}>Choose what belongs on your plate. You can change this any time.</p><div className="dietary-cards" role="radiogroup" aria-label="Dietary preference" aria-describedby={id}>{DIETARY_PATTERNS.map((diet,index)=><button key={diet.id} ref={el=>buttons.current[index]=el} type="button" role="radio" aria-checked={selected===diet.id} tabIndex={selected===diet.id?0:-1} className={`dietary-card${selected===diet.id?' is-selected':''}`} onClick={()=>{if(selected!==diet.id)onChange(diet.id);}} onKeyDown={e=>{if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();const next=(index+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+4)%4;onChange(DIETARY_PATTERNS[next].id);buttons.current[next]?.focus();}}}><span className="dietary-card-icon"><Icon name={diet.icon} size={23}/></span><span className="dietary-card-copy"><strong>{diet.label}</strong><small>{diet.description}</small></span><span className="dietary-check" aria-hidden="true">{selected===diet.id?'✓':''}</span></button>)}</div><small className="dietary-disclaimer">Ingredient compatibility is reviewed for these recipe assemblies. This does not verify allergen safety.</small></fieldset>;
+}

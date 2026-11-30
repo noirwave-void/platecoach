@@ -1,0 +1,2 @@
+# Preserve the byte-pinned migration/audit SQL across Windows and Linux clones.
+*.sql -text

@@ -1,57 +1,477 @@
 # Active Task — PlateCoach
 
-**Last updated:** 2026-11-20  
-**Active SDLC phase:** Part 01 — Planning and analysis  
-**Accepted iteration:** 1A — Problem Discovery (complete)  
-**Current task ID:** I1B-PLAN-001 — User segment identification and problem validation plan  
+## Dietary preference feature and publication - 2026-11-30
+
+Implemented Vegetarian (dairy, no eggs/meat/fish), Eggetarian, inclusive Non-vegetarian, and Vegan using the existing dietaryPattern setting. Shared selectable icon cards in onboarding and Profile; canonical persisted values migrate prior unrestricted none. Every recipe uses exact source-key/id/description reviewed ingredient origins; intersection determines diet permissions before candidate nutrition and pairwise ranking. Unknown/changed source compatibility fails closed for restricted diets. Eighteen measured USDA assemblies, seven vegan/eleven vegetarian/fourteen eggetarian/eighteen unrestricted, with familiar chana, rajma, dal palak, tofu, paneer, khichdi, egg, chicken and fish choices. Their measurements and ingredient preparation states remain explicit; no invented dish nutrients or allergen assertions. Generated local image series expanded, all18 JPEGs total3.2MB; original PNGs preserved and prompts/provenance bundled. Incompatible questions are revoked on preference save; stale feedback and stale-context recommendation requests fail; fitted taste history is preserved. Frontend remount/context guards discard stale results and pending answers on dietary change.
+
+Actual tests:259 backend passed/35 environment-dependent skips/3 existing warnings (26.41s);46 frontend passed,TypeScript and demo build passed. Twenty-one focused dietary/presentation tests passed. Coverage includes all patterns/scales,A/B pairs,real learned scoring,unknown/spoofed ingredient evidence,restart persistence and no dietary override by model. Browser: completed onboarding with Vegetarian->11 options; pending dairy/dairy pair replaced after Vegan change with no answer increment;Vegan7 options andplant-only combinations;one genuine directional update preserved through Eggetarian14 andNon-vegetarian18 changes;real full-process restart retainedVegan andone fitted choice/question. Restored prior unrestricted preference and reset only synthetic learner to0 after testing;20 sample meals/7 weights/1 workout preserved. Mobile390px no horizontal overflow. Screenshots data/presentation/screenshots/dietary-*.jpg.
+
+Owner separately authorizes free Render backend,existing Supabase persistence and then Vercel frontend withactual backend URL,after GitHub publication. Existing migration hashes andpublished catalogue remain unchanged. No hosted writes or public appdeployment yet inthisrecord. Runtime capability/authentication is absent fromagent environment:Render/Vercel/API andmigration DB credentials unavailable; existingGitauthentication canreadrepository. Preparing hosted isolateddemo adapter beforedeployment;Render filesystem will not hold durable state. Repositorypublication excludes envfiles,datasets,databases,externalweights,archiveandnesteddeploymentcheckout;onlyscan URI finding isexisting diagnostic testfixture. M0/R-45 and genuinecollection gates remain open. Next:publish reviewed source,configure isolated Supabase-backed demo runtime,deploy freeRender,thenVercel,andverify actualremote journey. Credential access is the only anticipated owner intervention.
+
+
+## Final presentation refinement - 2026-11-30
+
+Kept the accepted charcoal/orange frontend. Bundled six original generated meal photos (15.3 MB total PNG, approximate ingredients, no external image URLs), exact assembly-to-photo mapping and neutral catalogue category icons. Prompts/provenance: frontend/public/images/meals/PROVENANCE.json. Reduced inherited desktop header and screen insets, diary art minimum height, card padding and repeated headings; improved contrast. First Coach meal now spans a full row with all controls visible at 1280x900. Two-meal alternatives use deterministic bounded 0.5-1.5x portions optimized for average remaining-target coverage; this is explicitly separate from individual pairwise model ordering. Nutrition suitability and learned taste score have separate explanations. Source quantities are exposed from the demo endpoint for accurate portion labels. Added natural multiword punctuation-insensitive full-description food search. Progress uses dated, time-spaced weight points with labelled kg axis and actual first/last delta; logged-calorie averages and bars explicitly do not establish complete intake. Training includes actual minutes and repetitions. Profile overview and separate editors preserved.
+
+Actual checks: Python3.11 full backend `python -m pytest -p no:cacheprovider backend/tests -q`: 246 passed,35 skipped,3 existing warnings,15.30s. `npm --prefix frontend test`:43 passed; TypeScript and demo Vite build passed. Five added frontend tests cover portion ceilings/scaling and search. Backend quantity regression updated. Browser verified six local image loads, actual source banana118g/105kcal search, goal2215->1715->2215, meal630kcal->daily1201 then original571 restored, diary dates, weight68.5->68.4->68.5, workout aggregate updates then fixture cleanup. Real 3-answer fit moved lentil/rice from fourth to first; final-question double-click recorded only one response. Explicit continuation preserved3 fitted choices; neutral response did not train. Deliberately stopped and restarted local servers: failed answer retained on screen with progress1/3, same unanswered pair and one fitted choice restored after restart. Existing backend injected-failure/idempotency regressions passed. Mobile390x844 no horizontal overflow; page/footer and modal controls reachable above fixed nav.
+
+Owner-requested synthetic learner reset completed after tests: v0,0 fitted choices,0 completed; sample food/activity data preserved and temporary records removed. Screenshots: data/presentation/screenshots/refined-*.jpg; machine-readable actual evidence: data/presentation/refinement-verification.json. App left running http://127.0.0.1:5173; startup remains `.\backend\.venv\Scripts\python.exe scripts/run_presentation.py`. Touched frontend FoodVisual,PremiumCoach,PremiumPages,PrototypeShell,PrototypeScreens,MealEditor,premium.css,foodSearch/coachPlans and tests/package script; backend presentation endpoint/test only. No hosted changes, model tuning, dataset changes, production collection or migration edits. Evidence limits: connected Chromium only; native/hosted gates not rerun,35 environment-dependent tests skipped; images illustrative, six composed meals, experimental individual learner. M0/R-45 stay open. Next objective: owner presentation; return to separately gated hosted work after sprint. No owner action required to use the running local app.
+
+
+
+## Premium presentation polish - 2026-11-30
+
+Delivered graphite/orange design system with locally bundled Inter (OFL), desktop sidebar/mobile six-page navigation, Profile overview and separate detail/goal modals, dedicated Training, improved Progress history, and flagship Coach recommendations/personalization tabs. Real portion scaling and jointly budgeted two-meal alternatives reuse USDA nutrition and existing model scores. Added consistent focus traps/Escape, loading/retry/error states and mobile spacing. Startup command is unchanged: .\backend\.venv\Scripts\python.exe scripts/run_presentation.py.
+
+Reproduced a real two-tab HTTP 409 preference conflict in browser/backend logs; this may explain the owner's report but its exact original cause is unproven. Fixed persistent question identity, atomic SQLite model/progress writes, idempotent acknowledged feedback, explicit conflict recovery retaining the question, and finite three-question rounds. Directional/neither/neutral/skipped outcomes remain distinct; completion is not evidence of learning. Browser verified three neutral outcomes -> 3 completed/0 directional with fitted evidence unchanged, optional continuation, actual conflict recovery with one learning update, goals/profile isolation, 420->210 kcal portion scaling, meal edit/delete, workouts, weights and mobile layout. Dietary changes exclude unsuitable recipe questions without incrementing completion. Existing learned history retained; no fabricated ranking behavior.
+
+Tests: full backend 246 passed / 35 environment skips / 3 existing warnings (20.26s), presentation regressions 8 passed, frontend 38 passed, TypeScript and Vite builds passed. A full process restart preserved the exact synthetic session/model/presentation/progress snapshot (model v13, 10 fitted directions, 1/3 questions at that point). Screenshots: ignored data/presentation/screenshots/ (six desktop pages, completion and mobile views). Chrome connector was unavailable; browser verification used connected Chromium, not a claimed Chrome-specific run. No hosted writes, new credentials, catalogue ingestion, genuine collection or Food.com weights. M0/R-45 remain open. Next objective: present the running prototype; resume separately authorized hosted work after the sprint.
+
+
+Final presentation addendum: two demo regressions passed after catalogue compression changes; live backend restart preserved goals, food logs, 68.2 kg weight, workout and v3 model. Sample week restored and synthetic model reset to v0 for a clean live learning demonstration. Fixed recommendation/save ordering, refresh on edited meal arrays, local-request timeouts, prior/next diary navigation, typography fallback and navigation scroll reset. Hosted migration eight remains paused.
+
+
+## Presentation prototype sprint - 2026-11-30
+
+Owner temporarily suspends production-readiness work for a 12-hour presentation sprint. Hosted migration eight/role integration remains authorized but paused; no hosted writes executed and hosted credentials remain absent from the agent process. All seven original migrations and the eighth pinned SQL file are preserved. Partial local deployer integration from the preceding objective is retained but is not declared hosted-validated.
+
+Implemented an isolated loopback presentation app (`backend/src/platecoach_api/presentation.py`) and one-command `scripts/run_presentation.py`. It strips hosted/admin environment secrets from children, uses local SQLite at ignored `data/presentation/demo.sqlite3`, loads the complete-macro subset of the validated USDA serving snapshot (13,588 of 13,648 foods), and uses six explicitly composed demo meals calculated from actual USDA ingredient quantities. Missing macros are excluded, not replaced with invented values. All raw/master/serving files are preserved. Existing React onboarding, target calculation, meal editing, history, weight charts and workout forms are reused with separate demo storage. Normal hosted Auth/UI paths remain outside demo mode.
+
+Coach uses the existing regularized 68-feature individual pairwise logistic model and real learning/inference. Only explicit choices in the clearly synthetic session update it; no Food.com weights are loaded/distributed, no genuine participant collection or pooled training occurs. Both nutrition filtering and actual linear preference scores are visible. The model and session survive backend process restarts in SQLite. Food logging uses real USDA portion references and immediate dashboard calculations. Browser verification covered goal selection/calculation, catalogue search, medium banana 118 g -> 105 kcal, model-ranked meal logging, daily totals 571 -> 917 -> 1,022 kcal, previous-day meals, weight 68.2 kg, workout sets, 390x844 responsive layout and process-restart recovery. At three choices the live model moved warm lentils/chicken from rank 3 to 1, weight norm 0.23965, converged solver; this is demonstration behavior only, not evidence of real-world effectiveness.
+
+Tests: full backend 240 passed / 35 skipped / 3 existing warnings (27.57s); frontend 38 passed; TypeScript and Vite build passed. Two new real-USDA demo tests verify opt-in/origin boundary, duplicate feedback, nonzero learned weights, actual vector-dot-weight inference, ranking change, database recreation persistence and reset. Remaining production gates M0/R-45 are open. Next objective: run the presentation using the existing local demonstration; resume hosted migration-eight work only after the sprint when secure credentials are available. See top of USER_ACTIONS.md for walkthrough and limitations.
+
+
+## Automatic hosted test setup reconciliation - 2026-11-30
+
+Owner reports Auth success but empty profile response in resume. Removed manual fixture prerequisite: existing resume workflow privately authenticates only test1@platecoach.example/test2@platecoach.example, fills absent profile age/height/weight/sex/activity/goal/timezone plus adult attestation through authenticated API, preserving populated values and unrelated columns. Profile upsert now fills absent attestation on conflict while preserving existing evidence. Missing explicit test goals/weights are created only when no reusable records exist; completed marked meals/snapshots/workouts are reused, empty marked meals are replaced and removed during bounded cleanup. Response-content ownership and setup/snapshot restart equality remain enforced; API failures report method/path/status and action without credentials or raw bodies. Reusable profiles/goals/weights remain; UUID-marked meal/workout fixtures and dependent snapshots are cleaned after successful verification. Full backend tests: 238 passed, 35 skipped, 3 existing warnings (19.51s). Focused runtime/API tests: 16 passed, one existing warning; hosted execution still requires owner terminal credentials. Resume command unchanged: .\backend\.venv\Scripts\python.exe scripts/deploy_supabase_schema.py --resume-hosted-tests. No rotations, account creation, migrations or catalogue changes. Migration-eight/third-role handoff remains separately authorized after hosted PASS; release gates remain open.
+
+
+## Hosted restart and fixture reconciliation - 2026-11-30
+
+Owner reports both existing test accounts authenticated and core endpoints exercised; restart failed because the original listener remained bound after launcher exit. Existing --resume-hosted-tests now starts an owned Windows process group, signals graceful group shutdown (bounded process-tree fallback), waits for port release, and refuses to replace an unknown listener. Reuses interrupted UUID-marked meals/workouts on reserved date 2099-12-30; verifies nonempty own snapshots, bidirectional foreign snapshot denial and meal/workout/weight response ownership before and after restart. After successful checks, owner-authorized cleanup deletes only exact UUID-marked meals/workouts for the two authenticated subjects/date, cascades their children and verifies absence via authenticated APIs. Cleanup uses the administrative connection only for these bounded deletes, never for isolation assertions or application runtime. Legacy unmarked profiles/goals/weights are preserved because their provenance cannot be uniquely established. No hosted execution occurred in the agent environment. Full backend suite: 235 passed, 35 skipped, 3 existing warnings (36.88s). Focused regressions: 16 passed, 5 native-only skipped; follow-up runtime tests 9 passed;  actual local Windows process-group listener shutdown/release passed. Single owner command: .\backend\.venv\Scripts\python.exe scripts/deploy_supabase_schema.py --resume-hosted-tests (private existing passwords/accounts; migration environment variable still required). Migration eight and separate platecoach_preference_writer remain the next handoff after hosted PASS and separate owner authorization; existing pending-ml12 manifest/checklist retained, beta disabled, release gates open.
+
+
+## ML engineering handoff - 2026-11-30
+
+Owner accepts ML-14 as locally validated and pauses standalone ML development. Remaining hosted preference integration belongs to the active DB/runtime workflow. Consolidated checklist is now at the top of docs/06-architecture/HOSTED_SCHEMA_DEPLOYMENT_HANDOFF.md, covering separately authorized migration eight, third restricted runtime role, Supabase refresh, API routing, authorized two-owner persistence/restart verification, deterministic fallback and disabled mode. Existing runtime configuration still supports only two passwords and strips preference credentials; its third-role extension remains an explicit DB task. Five build-tool advisories are retained with conditional static-runtime versus dev/build exposure assessment in the existing npm triage. Next ML milestone is controlled beta evaluation after hosted integration and consent/privacy approval. No new deployment scripts, migration execution, beta collection, model training or dependency changes.
+
+
+## Runtime prompt failure reporting - 2026-11-30
+
+Owner reported failure immediately after hidden publishable-key prompt. Existing wrapper hid all stages and assertion reasons; exact cause is not recoverable from that output alone. Added stage-specific reporting, whitespace trimming, fixed assertion messages and existing credential-safe exception classification. Tracks whether password rotation actually committed. No hosted action or password rotation executed. Four focused credential tests passed. Next: rerun the same interactive command and review its sanitized stage/message; do not send credentials.
+
+## Runtime credential/start workflow - 2026-11-29
+Existing deployer now supports --configure-runtime --test-hosted: explicit terminal approval for ONLY two runtime password rotations, hidden password/publishable-key prompts, local SCRAM verifier generation, atomic rotation, restricted-role connection checks, process-only environment and backend startup. Child excludes migration/PG admin/service/preference credentials; beta stays disabled. --start-runtime --test-hosted reuses existing passwords without rotation. Owner authorizes existing test accounts and marked data; their credentials are entered privately by the local workflow, never in chat. Hosted harness covers Auth/401, two-user meal isolation, real food search, profile/goal/weight/workout/meal/daily/recommendation persistence and backend restart; no accounts created. Hosted execution has NOT occurred in the agent process (no migration secret/accounts provided). Native PG17 validation of pending eighth migration on existing complete baseline passed forced RLS, two-user read/write isolation and workout/weight denial, all rolled back; seven migrations unchanged, eighth remains separately unauthorized. Backend suite 227 passed/35 skipped/3 existing warnings; frontend typecheck passed, 37 tests passed. Frontend applicationClient uses refreshed authenticated API transport. Next: owner runs single interactive command, approves rotation and enters two existing test accounts; review actual hosted test output.
+
+
+## Persistent FastAPI integration - 2026-11-29
+Owner reports hosted catalogue published. Implemented owner-scoped SQL profile/explicit goal versions/USDA search with portions/atomic meals and immutable calculated snapshots/daily totals/deterministic database candidates. Startup opens only configured restricted pools and closes on shutdown; JWT claims stay transaction-local. Weight/workout sessions/exercises/sets use user-JWT PostgREST, never food-ranking credentials. Experimental preference service is not activated. Seven committed migration hashes preserved; no hosted changes or catalogue re-ingestion. Dedicated runtime secrets are absent here, so hosted Auth/persistence/restart tests remain unexecuted. ML-12 draft role flags/required JSON keys tightened; separate approval and native deployed-baseline validation remain required. See backend/.env.example and existing deployment handoff for startup/password instructions.
+
+
+Late scope check: pending local 202611290001_individual_preference_state.sql is preserved and excluded. Resume verifies only the approved seven hashes and exactly seven hosted versions; fresh deployment still rejects unreviewed files. Final focused resume/config tests: 15 passed, 5 native-only skips.
+
+## DB committed-setup resume - 2026-11-29
+
+DB resume prepared: owner reports seven migrations committed. No migration or ledger rewrite. Fixed fingerprint context/tie ordering; exact original hash proof and all security checks remain required. Use existing deployer --resume-setup with prior authorization. Agent has no hosted credential, so live discrepancy/status/completion remain pending. Local tests: full offline 213 pass/32 skips, focused PostgreSQL 8 pass, resume/config/catalogue 21 pass/7 skips. FastAPI restricted pools/env template prepared; passwords absent. See docs/06-architecture/HOSTED_SCHEMA_DEPLOYMENT_HANDOFF.md. R-45 remains open.
+
+## DB fast-track setup prepared — 2026-11-29
+
+Prepared existing deployer `--setup`: hosted rollback/state check and preflight, explicit combined approval, atomic seven-migration schema/security/tracking, validated compact import, source approval/publication, frozen retry and authenticated visibility. Locally reproduced PG17 non-superuser creator membership P0001; revised baseline `20261129-pg17-role-creator` corrects foundation/recommendation membership audits and redundant superuser-only ALTERs without allowing runtime escalation. **219 tests/no skips plus SQL fixtures passed on actual PG17.12 as non-superuser.** Hosted credential absent here: rollback/exact hosted assertion unverified; no hosted writes. Revised baseline/import/publication await explicit approval at the terminal prompt. [One command, hashes and limits](06-architecture/HOSTED_SCHEMA_DEPLOYMENT_HANDOFF.md). Existing master/archives and other work preserved; R-45/gates remain open.
+
+## DB-only deployment handoff authorized — 2026-11-29
+
+Owner now explicitly authorizes owner-run hosted deployment of baseline `20261129-pg17-monitoring` to `platecoach` / `ublmaovyouwryajqrnwx` and reports consolidated hosted preflight ready=true. Actual local checks confirm all seven migration bytes match the manifest/deployer pins, including approved foundation `1dc3139fe3860c5a608eb1a4e6b22652646a3c7f6eef6783e7428d950221c4cc`; 50 focused regressions passed. Existing script already repeats complete live preflight under the advisory lock after confirmation, executes migrations/verification/tracking atomically, and performs post-commit read-only reconciliation. No deployment code/migration changes, hosted connection or independent deployment. **GO for owner-run guarded schema-only execution if its repeated checks pass.** This supersedes the authorization-pending DB status below. Catalogue ingestion/publication/test users remain excluded; M0/R-45/RG gates remain open. Exact command/phrase and evidence: [deployment handoff](06-architecture/HOSTED_SCHEMA_DEPLOYMENT_HANDOFF.md). Next: review the owner's actual execution output and reconcile seven versions/security results.
+
+## 2026-11-29 — DB-only revised baseline validated on PostgreSQL 17.12
+
+Current DB objective completed locally: owner-authorized correction of the unapplied foundation baseline, with original SQL/checksum archived. Reproduced both monitoring mismatches: PG17 deparses unqualified projections; old comparator required qualifiers. Strict token comparator and matching owner-only SQL catalog predicate now accept only the two verified pg_stat_statements 1.11 objects. Other application views, spoofed/modified objects and privilege escalation remain denied. Six migration hashes unchanged; revised foundation SHA-256 `1dc3139fe3860c5a608eb1a4e6b22652646a3c7f6eef6783e7428d950221c4cc`. Deployment pins/manifest updated; discovered psycopg verifier placeholder defect fixed.
+
+**Actual execution:** real native PostgreSQL 17.12, real preloaded extension 1.11, fresh disposable database, seven ordered migrations; **203 backend/deployment tests passed, no skips**. Full two-user SQL fixture, effective-role/denied-query audits, negative monitoring mutations, historical references/snapshots and fixture publication/rollback/idempotency passed. Seven roles masked 1,992 migration-role entries each, zero leaks. Local PostgREST HTTP boundary is explicitly mocked; Auth/JWT fixtures are simulated. No hosted connection/write, real catalogue ingestion/publication or unrelated application/ML work. Master checksum verified unchanged.
+
+**Exact next DB objective / owner action:** run `scripts/preflight_supabase_schema.py` using the existing backend Python 3.11 environment and configured process variable, review all blockers together, then separately authorize deployment of this revised baseline. **Deployment NO-GO pending that evidence/authorization.** M0/R-45/RG gates remain open. See [actual results](06-architecture/PG17_BASELINE_CORRECTION_RESULTS.md). This supersedes the older DB immutable-baseline blocker below; existing ML records remain preserved.
+
+**Last updated:** 2026-11-29
+**Active SDLC phase:** Part 02 — ML-08B local experimentation; companion workstream history retained below; M0 verification remains incomplete  
+**Accepted iterations:** Iteration 1A; Iteration 1B protocol; Iteration 2A Revision 1; Iteration 3 feasibility; Iteration 4 requirements/Blueprint draft; G4 nutrition-only ML boundary; G4 downstream-gate governance revision; G4 final decision reconciliation; G6 System Architecture approved  
+**Current task ID:** Hosted DB/runtime consolidation; standalone ML paused
+**Completed companion workstream:** PC-ML-DATA-001 — Food.com dataset qualification
 **Assigned agent:** Codex  
-**Task status:** Plan complete; awaiting explicit owner authorization before any participant recruitment or data collection
+**Task status:** ML-09 complete. Final evaluation NO-GO. See the ML-09 results below.
 
-## Objective and result
+## Current objective and result
 
-Prepare Iteration 1B research plan for three owner-specified candidate segments. Define screening, instruments, recruitment, execution, evidence capture, validation, and segment-selection criteria. Do not contact people, distribute a survey, collect personal data, select datasets or architecture, or implement the application.
+## 2026-11-29 — ML-08B Food.com private experiment completed
 
-## Files created by this task
+Owner prioritized Food.com and explicitly asserted acquisition of local-use rights. Recorded that assertion separately from independently verified grants/commercial clearance; pre-fit experimental disposition and protocol remain pinned. Original ML-05 partitions/artifacts and every ML-07/08 Restrain manifest/model/result hash are preserved. No final-test labels decoded or scores calculated.
 
-- `docs/01-ideation/USER_RESEARCH_PLAN.md`
+Actual strict fitting used 1,059,479 training / 132,435 validation ratings. Snapshot-limited models reused existing eligibility: 1,051,044 train / 131,172 validation. Trained bias, observed-rating-only MF, content/residual ridge and gradient boosting, plus predefined hybrid blends; popularity/global mean reused training statistics. Snapshot event MAE/RMSE: rating bias **0.445599/0.716529**, MF **0.445582/0.716538**, content **0.493589/0.737316**, boosting **0.458073/0.713139**, bias/content **0.448468/0.714014**. All stars remain on 1–5 scale; no raw Restrain comparison.
 
-## Files modified by this task
+No meaningful overall or matched-personalization improvement is demonstrated. Pure-content unseen-recipe macro gain **0.002536**, CI **[-0.000436, 0.005439]**; both-unseen gain **0.015322**, CI **[0.012396, 0.018231]**, is small/exploratory. Three-support hybrid gain **0.001088**, CI spans zero; five-support gain negative. In full-catalogue 64-user retrieval, popularity hits 1/64 and other models 0/64. Both content ridge solves hit the 300-iteration budget, so numerical convergence is not claimed; MF/boosting also use bounded budgets. No blanket verdict against the dataset/model families.
 
-- `docs/ACTIVE_TASK.md`
+**50 focused tests passed, two all-missing synthetic-fixture warnings; four modules compile.** Verified 1,577,853 saved predictions and 32 fresh-input round trips; corrected a helper-only float32 fallback precision mismatch without refitting. Total run 511.77 s. Models, predictions, hashes and metadata remain ignored under `data/ml08b/foodcom-private-validation-v1/`. Report, actual commands, cohort/Indian metrics, costs and limits: `docs/03-engineering-feasibility/ML08B_VALIDATION_RESULTS.md`.
+
+**Decision / exact next objective:** retain Food.com as an owner-authorized local research benchmark; **NO-GO for current-model final evaluation or production**. Propose ML-09 around a Food.com-specific practical target and one convergence-controlled inductive user/content model (or explicit feedback fold-in), with identical calibrated baselines and snapshot limitations. No new tuning, source discovery, Restrain fit, rating merge, final-test opening, Supabase/database/frontend work, spend or M0/R-45/RG closure occurred. No owner action is needed to finish ML-08B; a future increment remains a separate decision.
+
+
+## 2026-11-29 — ML-08 bounded validation revision complete: NO-GO for final evaluation
+
+The owner authorized one bounded validation-only revision; amendment `ML08_PROTOCOL_AMENDMENT.json` was pinned before fitting (SHA-256 `40cd09afd1a42b98bec9c7acf4e0bc95af8fc575f545a26f51edb63b70f07118`). Original ML-07 protocol, source/split checksums, models and results are preserved. Final tests remain locked; 4,459 test/cross-holdout rows skipped before label decoding.
+
+Completed 24 ridge, four Elastic Net and six content/residual-bias variants across word/character/category representations. All 34 converge; exact Cholesky and CG predictions agree within 5.91e-9. Best unseen-food participant-macro MAE/RMSE is **25.3141/26.3688**, versus unchanged strongest rating-bias baseline **26.4065/27.4546**. Gain **1.0924**, exposure-block 95% CI **[0.6033, 1.5991]**, fails the unchanged **2.0-point** practical target. Best pure content MAE 26.4511 does not beat rating bias.
+
+Matched-query three-support calibration improves over equally calibrated rating bias by only **0.0877** (CI **[-0.0136, 0.2027]**); five-support gain is **0.0448** (CI **[-0.1720, 0.2800]**). Individual-information/semantic-feature limitations and disconnected exposure blocks remain; numerical convergence is resolved. All intervals remain exploratory after repeated validation use. No ranking metrics or Indian-food/production transfer claim.
+
+**43 focused tests passed**. Verification confirms 34 serialized artifacts, 7,946 prediction round trips, unchanged ML-07 hashes and identical support/query event panels. End-to-end fitting/validation took 172.21 s; all data/models remain ignored under `data/ml08/restrain-validation-v1/`. Executable code: `revised_content.py`, `train_ml08.py`, `diagnose_ml08.py`, `verify_ml08.py`; tests `backend/tests/test_ml08.py`. Full commands, convergence, coverage, costs, uncertainty and ablations: `docs/03-engineering-feasibility/ML08_VALIDATION_RESULTS.md`.
+
+**Exact next objective:** retain this completed experiment and make an evidence-based scope decision about richer permitted food/context descriptors or within-person evidence before authorizing any further model development. Do not automatically tune again or open final tests. No immediate owner action is needed to complete ML-08. No production promotion, database/Supabase/frontend changes, new dataset work, spend, collection or M0/R-45/RG gate closure.
+
+
+## 2026-11-29 — ML-07 first real Restrain training and validation complete
+
+Owner-approved source and protocol checksums were verified and recorded before fitting. Restrain only: 13,068 training ratings; validation cells 2,040 unseen-food, 1,664 unseen-participant, 269 both-unseen. Existing splits preserved; 4,459 final-test/cross-holdout rows skipped before label JSON decoding. No final-test score, other-source training, first-party training, production/model-distribution permission or unrelated app/database/frontend action.
+
+Nine actual fits completed (mean/category-mean/rating-bias plus six content-grid instances), with five selected model artifacts, checkpoints, predictions, attribution, dependencies, seeds, durations and manifests in ignored `data/ml07/restrain-validation-v1/`. **38 focused ML/domain tests pass**; actual artifact round-trip predictions passed. Total fit 41.66 s; run including 10,000-draw dependence-aware uncertainty 329.39 s.
+
+Unseen-food participant-macro MAE/RMSE: rating bias 26.4065/27.4546; name-only 27.0298/28.0972; name+category 26.8862/27.9407. Selected content gain versus category mean is only 0.1653 VAS (block 95% CI [-0.0215, 0.3942]), below the approved two-point practical target. Matched three-support calibration: MAE 28.5662 -> 28.2980, gain 0.2682 (block CI [-0.1383, 0.6724]); useful personalization is not demonstrated. No superiority or promotion claim.
+
+Diagnostics expose missing name coverage (15/62 unseen-food vectors empty), sparse support similarity and nonzero gradients after fixed 100 steps. See `docs/03-engineering-feasibility/ML07_VALIDATION_RESULTS.md` and the source-bound `ML07_TRAINING_AUTHORIZATION.json`; original approved protocol checksum is unchanged. Experimental fitting authorization is satisfied, not pending; final tests/production/public distribution remain explicitly unauthorized. M0/R-45/RG gates unchanged.
+
+**Exact next objective:** propose and pin a validation-only revision for convergence-controlled/intercept-aware regression, train-only subword/name coverage and a fair shrunken user-residual feedback baseline, preserving current source/splits and locked final tests. No further owner action is needed to finish this completed run; no repeated dataset discovery/preprocessing is needed.
+
+
+
+**Latest DB-only pg_stat_statements work — 2026-11-29:** Implemented an exact PostgreSQL-17 / extension-1.11 conditional exception for the two owner-reported monitoring views, based on official SQL/C source. Requires pinned view/function/ownership/membership/column definitions, no extra data dependencies, safe API/runtime role privileges, count-only role-scoped masking and explicit PostgREST extensions-profile rejection. Shared during preflight and post-migration verification; no blanket schema exemption. Added a single consolidated read-only command (`scripts/preflight_supabase_schema.py`) collecting independent blockers via savepoints. Offline suite 166 passed, 1 native test skipped, one existing warning. No live hosted check, migration or grant/settings change was executed; all seven migration hashes preserved.
+
+**Remaining compatibility blocker:** The unchanged validated foundation migration itself rejects all service-role-readable non-system views, including these PUBLIC monitoring views. Consolidated output reports this incompatibility even if the narrow monitoring conditions pass; deployer refuses rather than rewriting SQL or altering managed grants. Next: owner runs the consolidated command, reviews all reported blockers and reconciles a reviewed/revalidated execution baseline with the seven-hash constraint before any deployment. Details/source evidence in `PG_STAT_STATEMENTS_PREFLIGHT.md`. Aggregate workload/own-role SQL visibility remains explicitly documented; R-45 and release gates stay open.
+
+## 2026-11-29 — ML-06 alternative qualification completed
+
+Recovered the failed Restrain download without repeating completed downloads or Food.com work. Public rating/catalogue/consent files pass publisher SHA-256; no partial file remains. Actual candidates: Restrain 21,500 Taste ratings / 2,150 participants / 520 foods; UCI 18,182 rows, 15,795 retained pairs / 12,420 reviewers / 100 recipes; Japanese 178,304 liking ratings / 199 participants / 896 images. Authoritative ignored qualification bundle: `data/ml06/qualification-v4/`.
+
+Restrain is the recommended **experimental candidate**: dataset/component CC BY 4.0 and public-anonymized-data consent evidence captured; minimized exports exclude clinical/demographic fields and image assets. 520/520 source descriptor joins verified; zero USDA identities promoted, 33 ambiguous lexical candidates / 487 unmapped, 457 shared name-token representations. Its graph has 52 disconnected ten-food blocks; content generalization is the priority. Japanese dataset grant is absent; UCI chronology/upstream provenance and sparse positive reviews remain limitations.
+
+Implemented bounded resumable acquisition, minimized adapters, original-scale/group guards, disjoint splits, train-only name features, statistical baselines and guarded L2 content regression with explicit inference-only feedback. **35 focused tests passed**; no real model fitted. Source-bound fit guard refuses absent approvals. Exact evidence, methods, readiness matrix and proposed pinned protocol are in `docs/03-engineering-feasibility/ML06_QUALIFICATION.md` and `ML06_RESTRAIN_PROTOCOL.json`.
+
+**Actual training NO-GO pending owner acceptance of that specific Restrain rights disposition and evaluation protocol.** Proposed first authorized execution: validation-only name-only versus name+category content regression against mean/bias baselines, testing unseen-food MAE and separate three-rating new-user calibration. Test cells remain locked; no broad discovery needed. No Supabase/application-database/frontend/deployment/outreach/spend or real-user collection; existing work preserved and no M0/R-45/RG closure.
+
+
+
+**Latest DB-only increment — 2026-11-29:** Extended the PUBLIC-readable-view stop with read-only catalog evidence via `view_audit.py` and `scripts/inspect_supabase_views.py`. Report includes exact view/owner, ACL/effective/inherited roles, redacted definition, recursive relation/function dependencies, invoker/RLS and extension provenance. No blanket platform exception enabled: actual hosted object remains unidentified until owner runs the report. All seven migration hashes preserved; no hosted call, view execution, grant change or migration. Offline suite 113 passed, 1 native test skipped, one existing warning. Exact PowerShell command and evidence limits in `PUBLIC_VIEW_PREFLIGHT_REPORTING.md`. Next: owner supplies/reviews safe report output, then evaluate a narrow object-specific exception only if evidence proves it safe. Existing deployment and R-45 gates remain in force.
+
+## 2026-11-29 — ML-05 dataset resolution and training preparation
+
+ML-only implementation complete: new `platecoach_ml` package (`prepare.py`, `core.py`, `experiment.py`), synthetic contract tests and `docs/03-engineering-feasibility/ML05_IMPLEMENTATION.md`. Hash-verified prior audit reused; actual local bundle `data/ml05/foodcom-prepared-v4/` contains 1,324,349 strict interactions (1,059,479 / 132,435 / 132,435), separate limited-snapshot exports, 518,343 accepted snapshot recipes and explicit quarantine/missingness/train-only sparsity/cohort evidence. Stable HMAC user/recipe scope retained; no USDA ID mapping or imputation. Raw and generated data remain ignored.
+
+Implemented approval-gated popularity, regularized rating bias, content preference and experimental hybrid, chronological publication/candidate controls, cold/new-item/Indian cohorts, MAE/RMSE/NDCG/Recall/HR/coverage, paired user bootstrap and independent nutrition/eligibility violation audit. **28 focused tests pass**; modules compile; synthetic end-to-end/reproducibility checks pass. Actual real-source experiment invocation refused before fitting as intended. No real model metric or useful-transfer claim.
+
+**NO-GO for actual training:** Food.com upstream rights and evaluation protocol remain unresolved. Primary UCI 911/232 pages provide CC BY 4.0 alternative candidates; neither is a direct nutrition-recipe substitute. No acquisition/fitting of alternatives, permission outreach, Supabase/deployment/frontend work or gate closure. Existing database work is preserved as separate history; M0/R-45/RG decisions unchanged.
+
+**Exact next objective / owner decisions:** inspect UCI 911 licensed files and provenance without fitting; resolve source-specific permitted uses and approve source-bound temporal/content/cohort/relevance/threshold/uncertainty protocol before any external fit or locked-test scoring. No immediate owner action is required for completed preprocessing/test infrastructure. Full commands, evidence limits and file inventory are in the ML-05 report.
+
+
+
+**Latest — standalone connection diagnostic:** Owner reports migration TLS-connection failure with no SQLSTATE. Added `scripts/diagnose_supabase_connection.py`, independent of deployment, using process environment only. It reports safe format/password/endpoint signals, DNS/TCP, PostgreSQL SSLRequest + verified Python TLS, libpq verify-full authentication and read-only identity query results. No raw exceptions, URLs, password values or paths emitted/persisted. Ten offline synthetic guard/sanitization tests passed; diagnostic was not run against the actual connection. Exact command and stage meanings in `POSTGRES_CONNECTION_DIAGNOSTIC.md`. Next: owner executes locally and reviews sanitized stage/error output. Deployment remains blocked pending actual diagnosis; no hosted changes or gate closure.
+
+**Latest — user-run schema deployment wrapper:** Added `scripts/deploy_supabase_schema.py` for the owner's existing Python 3.11 terminal. Reads only process `PLATECOACH_MIGRATION_DATABASE_URL`, pins all seven hashes, validates target/TLS, uses read-only preflight, requires exact interactive confirmation, rechecks drift under lock, and atomically applies/tracks/verifies the seven migrations. Strict fresh or exact-ledger rerun states only; no catalogue/users/publication. Agent did not execute the deployment script or connect to hosted Supabase. AST syntax check only; wrapper integration untested. Exact command/limits in `USER_RUN_SCHEMA_DEPLOYMENT.md`. Next action is owner execution, then review actual result before any further hosted work. Existing authorization and ingestion/publication exclusions persist; gates unchanged.
+
+**Hosted deployment attempt — 2026-11-28:** Owner authorized only reviewed schema deployment and non-destructive verification to `platecoach` / `ublmaovyouwryajqrnwx`, excluding catalogue ingestion/publication and persistent test users. Direct Python 3.11/psycopg path was selected; no browser or infrastructure tooling used. Preflight stopped because `PLATECOACH_MIGRATION_DATABASE_URL` is unavailable in Process, Windows User and Machine scopes. No connection string was printed, logged or saved. No hosted connection/query/migration/tracking change occurred. Existing workspace changes preserved. Next action: make the variable available to this execution session, then resume target/history/schema/security preflight under the existing authorization. Do not infer deployed state or close gates.
+
+**Latest — PC-DB-005:** Actual native PostgreSQL 18.7 validation complete. All seven ordered migrations (six originals plus forward permission fix) applied to clean dedicated test databases. Full SQL security fixture/role/denied-query audits passed; backend suite 84 passed, no skips. Real restricted-role USDA import/retry: 13,648 foods, 13,588 complete vectors, 36,868 portions, no duplicates; measured serving/source tables 17,817,600 bytes including indexes/TOAST. Native history, publication/rollback, retired owner access and rights revocation passed. Official portable runtime/checksum and all evidence live under ignored data/native-pg; both task-created servers were stopped. No hosted change, costs, fabricated source nutrition or model training. Simulated Auth fixtures do not establish actual hosted Supabase Auth/security. Detailed fixes/results in `POSTGRES_RUNTIME_RESULTS.md`. This supersedes prior pending-runtime summaries below.
+
+**Current exact next objective:** Obtain separate hosted authorization, reconcile applied migration history/schema and target-specific grants/extensions/RLS/indirect paths, then review source rights and stage import/publication as distinct actions. Validate actual hosted JWT/PostgREST/pool behavior and remaining M0/R-45/release evidence before any production claim. No credentials through chat. Preserve master and versioned history; no local runtime blocker remains for exercised flows.
+
+## 2026-11-28 — PC-ML-DATA-001 Food.com qualification
+
+Owner-authorized dataset qualification is complete locally alongside the independent database workstream. Actual ZIP CSV audit: 522,517 recipes; 1,401,982 reviews; 271,907 reviewers; 1,324,349 structurally valid explicit 1–5-star interactions from 234,559 users on 265,662 recipes. Recipe/review IDs and reviewer–recipe pairs are unique; 19 orphan reviews and 1,399 pre-publication reviews are recorded. Indian category/keyword union is 6,239 recipes (1.19%). All rows have finite nonnegative reported nutrients, but missing servings, ingredient/quantity mismatch, extreme values and nonfood categories prevent treating numeric completeness as nutrition qualification.
+
+**Disposition: not qualified for training.** This is irkaal Food.com Recipes and Reviews, distinct from shuyangli94's previously audited dataset. Reported CC0 is not verified original-source training/distribution permission. Direct source page evidence supports per-serving nutrition; recipe historical versions, serving normalization, safety/catalogue links and the final evaluation protocol remain unresolved. No permissions outreach, model training, fabricated labels, first-party training events, Supabase/frontend change or gate closure occurred. M0 remains incomplete; R-45 and RG-01–RG-07 remain pending.
+
+Created `scripts/qualify_foodcom.py`, `scripts/foodcom_transfer_diagnostics.py`, `backend/tests/test_foodcom_qualification.py` and `docs/03-engineering-feasibility/FOODCOM_QUALIFICATION_REPORT.md`. Raw and minimized audit data/key remain ignored under `data/`. Source archive is preserved. See the report for measured EDA, hashes, field compatibility, exclusion rules, proposed chronological split and metric definitions.
+
+Verification: Python 3.11.6 existing backend environment; parser tests 10 passed (initial overescaped test fixture corrected after 1 failed/9 passed); full backend suite 83 passed, 1 skipped, one existing Starlette deprecation warning. Actual audit commands and Git ownership-error workaround are documented in the report. No SQL runtime/security result is claimed.
+
+**Exact next objective:** resolve the source-specific permitted-use/provenance determination without outreach unless separately instructed; approve serving/historical-feature/label/split qualification before any experimental training export. Keep database runtime/importer validation independent and preserve PC-DATA-003/004 state. No owner action is needed to reproduce this local audit; future rights/protocol/model acceptance remain owner decisions.
+
+### Preserved prior database/catalogue workstream
+
+**Latest — PC-DATA-004, 2026-11-28:** Added forward-only serving history FKs and owner-scoped retired-source reads, without rewriting old references or nutrient snapshots. Serving recommendations share their parent's release; new references require published foods; referenced versions cannot be deleted. Added application reference/lookup contract and a guarded, loopback-only empty-database native PostgreSQL initializer plus opt-in integration test. Full backend suite: 83 passed, 1 PostgreSQL test skipped (DSN unset), one existing warning. Initializer without DSN refused before connection. No hosted SQL, import or publication occurred. See `SUPABASE_INGESTION_EXECUTION_PLAN.md` for exact six-migration order and remaining steps. This supersedes older current-increment summaries below.
+
+**Current next objective:** Run the guarded initializer/native tests on a dedicated empty native PostgreSQL 15+ test instance, validate role/FK/history/publication/rollback and actual real-bundle counts/storage, then complete R-45/pool/isolation evidence. Only after separate owner authorization reconcile hosted history/schema and perform a reviewed hosted migration/import/publication. Poha flattened-rice dish and khichdi remain lexical coverage gaps; groundcherries are excluded. No infrastructure troubleshooting or hosted change is part of this completed increment.
+
+**Latest increment — PC-DATA-003 (2026-11-28):** Compact serving preparation and importer logic complete locally. Final `data/serving/usda-final-v1/` retains 13,648 foods, 13,588 complete calorie/macro vectors, nullable additional nutrients, 36,868 portions and source/version provenance. Master and archives preserved. Idempotent batched import/retry of the real bundle passed in a disposable SQLite harness; final full backend suite 66 passed, one existing warning. Compact indexed surrogate is 13,991,936 bytes versus 381,263,872 bytes for a full normalized indexed surrogate; estimated compact PostgreSQL allowance is 20–35 MiB/release, **not measured PostgreSQL size**. Actual PG migration, locks, publication permissions and RLS remain unverified. PostgreSQL installation directory has data only; missing initdb/server binaries were not installed or investigated further. Existing data directory untouched.
+
+**Current files/evidence:** Added `serving.py`, `serving_benchmark.py`, `test_serving_catalog.py`, `202611280001_compact_serving_catalog.sql`, `supabase/tests/serving_catalog_storage.sql`, and `COMPACT_SERVING_CATALOGUE_REPORT.md`; updated backend README and task/status/plan/log/changelog. Generated bundles, coverage JSON and benchmark DBs remain ignored under `data/`. The report records measured sizes, representative Indian-food matches/false positives, exact commands and source-preservation evidence. Existing migration files and unrelated changes preserved.
+
+**Current next objective:** Obtain authorized disposable PostgreSQL execution evidence for the new importer/migration/publication/RLS and exact PG/index footprint, then design compatible serving references for existing meal/event foreign keys before service-write integration. Hosted Supabase remains untouched. No owner action is required for completed local preparation; future hosted actions need separate authorization. No model training or milestone/gate closure is claimed. This supersedes older current-increment summaries below.
+
+**Current increment:** PC-DATA-002 completed locally on 2026-11-28. Foundation + FNDDS + SR Legacy unify into `data/staged/usda-unified-final-v1/`: 13,648 accepted foods, 13,588 complete vectors, 1,019,238 nutrient observations, 36,868 portions, 62 quarantined records/observations. All 13,588 complete rows passed through the real offline nutrition/candidate pipeline. Full Python 3.11 backend suite: 60 passed, one existing deprecation warning. ZIPs preserved and `data/` ignored/untracked. No hosted SQL, migration, upload, model training or frontend change. See `docs/06-architecture/USDA_EXPANDED_CATALOGUE_REPORT.md` for exact counts, source checksums, examples, commands and size estimate. This supersedes the earlier increment's 57-test/count summary above.
+
+**Files this increment:** added `backend/src/platecoach_catalog/usda_catalog.py`, `backend/tests/test_usda_catalog.py`, and the expanded catalogue report; extended `domain_adapter.py` and recommendation candidate evidence handling; updated `.gitignore`, backend README, this file, project status/master plan, iteration log and changelog. Existing staged data and other modified/untracked work were preserved. Generated outputs remain under ignored `data/`.
+
+**Next objective:** validate the staged-to-relational import contract locally and disposable-local migration/RLS evidence, then implement catalogue repository/service integration. Keep source safety/portion evidence, missingness and dataset versions intact. No owner action is required for the completed catalogue work; future hosted promotion remains gated. M0/R-45 and RG-01–RG-07 remain pending. No model training without approved external labels.
+
+Implement and validate locally: migration contracts, USDA FDC staging/domain ingestion, deterministic nutrition arithmetic, and an ML-ready nutrition-only recommendation feature pipeline. User confirmed the target project reference (`platecoach`, `ublmaovyouwryajqrnwx`) and directed no hosted DB changes. Do not repeat dashboard inspection or troubleshoot Supabase CLI. Preserve approved architecture, milestone definitions and release gates. No RG gate is passed. R-45 blocks production. No trained model or metric is claimed.
+
+## PC-DB-ML-003 implementation record — 2026-11-28
+
+- **Repository verification:** Working directory resolved to `C:\Users\sinha\OneDrive\Desktop\_Hub\PROJECTS\platecoach`; a temporary write probe succeeded and was removed. Git status was read with a command-scoped `safe.directory` override after Git's initial dubious-ownership guard; no global Git configuration changed. Existing modified and untracked files were preserved.
+- **Implementation:** Added `backend/src/platecoach_domain/nutrition.py` for finite non-negative Decimal arithmetic, source/basis validation, item scaling, meal sums, and unclamped remaining nutrient vectors. Added `backend/src/platecoach_catalog/domain_adapter.py` to map supported per-100g FDC energy/protein/carbohydrate/fat observations, preferring USDA energy ID 2048 then 2047 then legacy 1008; selected ID and snapshot version are retained. Added `backend/src/platecoach_domain/recommendations.py` for hard exclusions/budget filtering, versioned allow-listed candidate features, stable deterministic cold-start ranking, and external-label validation requiring an approved rights audit and timezone-aware timestamp while rejecting workout/weight/recovery features.
+- **Tests added:** `backend/tests/test_nutrition_domain.py`, `test_fdc_domain_adapter.py`, and `test_recommendation_pipeline.py`. They cover arithmetic, invalid/missing values, provenance, ambiguous FDC observations, hard safety filters, no-target behavior, stable fallback ranking and label boundaries.
+- **USDA evidence:** Re-ran official FDC JSON staging from the outside-Git source into a unique temporary directory, then removed that temporary output. It reproduced release `2026-10-29`, 424 accepted foods, 40 quarantined observations, 1 basis-review observation, input SHA-256 `990e7731dcec30cecbbb212896a0fe4333f38c65ce7f525e2b679f0dc27658a1`, and `promotion_status=not_promoted`. Applying the domain adapter to the preserved v5 `foods.jsonl` yields 364 calculation-complete foods with energy methods 1008 (95), 2048 (192), and 2047 (77); 60 foods are excluded for missing required observations. No source/staged dataset was modified or copied into Git.
+- **Migration validation:** Confirmed local migration sequence files exist in timestamp order. Full backend tests, including the static migration contract tests, pass **57/57** using `backend\.venv\Scripts\python.exe` (Python 3.11.6); `pip check` reports no broken requirements. The rollback SQL fixture and migrations were not executed against PostgreSQL, so SQL runtime, RLS, grants and role isolation remain unverified. No hosted DB action occurred. `git diff --check` returned whitespace/EOF findings in pre-existing files; these were not broadly normalized to avoid touching unrelated user changes.
+- **Unresolved:** Domain calculator does not set personal targets; approved goal formula/clinical review gates still apply. FDC is not India-complete and 60/424 rows lack at least one required calorie/macro observation. No rights-cleared interaction dataset is selected; the rights-gated training-row builder is ready for approved external labels, but no model training or metric is claimed. No application DB repository/pool or endpoint wiring exists. Static SQL checks do not prove migrations execute, RLS works, roles are isolated, or remote schema matches.
+- **Next exact objective:** Validate the full migration chain and `supabase/tests/secure_foundation_ownership.sql` only on an authorized disposable local Supabase/Postgres stack. Keep the owner-confirmed hosted project untouched. Continue local service/API integration without catalog promotion; keep model training blocked pending rights-cleared labels and fixed evaluation criteria.
+
+## Prior Iteration 4 deliverables (historical record)
+
+- `docs/04-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md`
+- `docs/04-requirements/FUNCTIONAL_REQUIREMENTS.md`
+- `docs/04-requirements/NON_FUNCTIONAL_REQUIREMENTS.md`
+- `docs/04-requirements/USER_JOURNEYS.md`
+- `docs/04-requirements/DATA_REQUIREMENTS.md`
+- `docs/04-requirements/ML_REQUIREMENTS.md`
+- `docs/04-requirements/SECURITY_PRIVACY_SAFETY_REQUIREMENTS.md`
+- `docs/04-requirements/PRELIMINARY_DOMAIN_MODEL.md`
+- `docs/04-requirements/API_CONTRACT_DRAFT.md`
+- `docs/04-requirements/FIRST_RELEASE_SCOPE.md`
+- `docs/04-requirements/ACCEPTANCE_CRITERIA.md`
+- `docs/04-requirements/REQUIREMENT_TRACEABILITY_MATRIX.md`
+- `docs/04-requirements/OPEN_DECISIONS.md`
+- `docs/04-requirements/PROJECT_BLUEPRINT_DRAFT.md`
+- `docs/04-requirements/DATABASE_SCHEMA_PROPOSAL.md`
+- `docs/04-requirements/DATA_ML_PIPELINE_DRAFT.md`
+- `docs/04-requirements/DEPLOYMENT_TOPOLOGY_ALTERNATIVES.md`
+
+## Prior Iteration 4 tracking updates (historical record)
+
 - `docs/PROJECT_MASTER_PLAN.md`
 - `docs/PROJECT_STATUS.md`
-- `docs/ITERATION_LOG.md`
+- `docs/DECISION_LOG.md`
+- `docs/RISK_REGISTER.md`
 - `docs/USER_ACTIONS.md`
+- `docs/ITERATION_LOG.md`
 - `docs/CHANGELOG.md`
+- `docs/ACTIVE_TASK.md`
 
-No application source, tests, datasets, or participant research data were modified or collected.
+No application source, tests, datasets, production migrations, deployment config, or participant research data were modified or collected. Only requirements/Blueprint and project-tracking documentation was created/updated.
 
 ## Commands and checks
 
-- Read root `AGENTS.md`, workflow, current project state, active task, iteration log, user actions, and decision log.
-- Repository tracking records the current branch as `fresh-main`; the current `git branch --show-current` and `git status --short --branch` attempts are blocked by Git's dubious ownership error, so the branch/status were not independently verified in this task.
-- Reviewed the research plan's required sections and evidence categories against the owner-specified scope. No tests/builds run; this is a documentation-only planning task.
+- Read root/repository instructions, product vision/problem/scope/direction, Iteration 1B research plan, Iteration 2A revision/assumption records, all ten Iteration 3 documents, and current tracking/decision/risk logs.
+- Rechecked repository structure and current Git status. Git rejected status with the recorded dubious-ownership error; global config was not changed.
+- Created SRS, FR/NFR, ten journeys, nutrition/data and ML specs, security/privacy/safety, technology-neutral model/API/database/pipeline/deployment proposals, first-release scope, acceptance criteria, traceability matrix and open decisions.
+- Cross-checked requirement IDs, journeys, API/data boundaries and acceptance references; confirmed all requested and supporting files exist. No tests/builds run; documentation-only task.
 
-## Known defects and blockers
+## Historical G6 proposal-stage evidence (superseded where updated below)
 
-- Git working-tree status is not verified because Git reports dubious ownership for this checkout. Do not treat the tree as clean; preserve pre-existing untracked files.
-- No primary/external research was conducted and no participant evidence exists. All segments remain hypotheses pending approved research.
+- The frontend has only browser-local persistence and synthetic deterministic recommendations; authenticated server persistence and a trained/evaluated model are absent in this checkout.
+- Rights-cleared training data, labels, dataset and algorithm remain open; no model metrics exist.
+- Absolute HR@10 threshold, minimum practical improvement, final cohort/split and uncertainty protocol remain owner decisions required before locked-test access.
+- RG-01–RG-07 are mandatory/pending; no professional, legal/privacy or provider review was passed here.
+- No participant research, provider project, migration, infrastructure, paid quote, app build/test, security test, isolation test, model run or deployment was performed for this documentation-only G6 task.
+- Git status was previously observed as `fresh-main...origin/fresh-main [ahead 1]` with modified/untracked work. A new status attempt returned `Permission denied`; preserve unknown changes and do not assume a clean tree.
 
-## Decisions and dependencies
+## Decisions and dependencies — current as of 2026-11-22
 
-- Product direction and capabilities are approved; first-release boundaries remain open.
-- Dataset is not selected. Supabase remains preferred pending comparative feasibility and owner approval.
-- Frontend architecture remains undecided until G6.
+- Owner approved G4, G5, the Project Blueprint and G6 System Architecture. Part 02/M0 authorization was granted on 2026-11-20. On 2026-11-22, the owner separately authorized the named source/schema/ingestion/ML/API workstreams despite incomplete M0 verification; this is a sequence exception and does not redefine milestones.
+- G6 direction is a focused React/Vite refactor with incremental TypeScript, Supabase Auth/PostgreSQL/RLS and FastAPI nutrition-only recommendation. Provider/region selection and RG-07 due diligence remain pending.
+- FDC Foundation Foods is selected for generic composition and the October 2026 snapshot is staged outside Git. Recipe source, interaction data rights, algorithm and metrics remain unresolved; no model training is claimed.
+- India-first, adult 18+, P0 weight with no recency gate, P0 workout tracking, ₹0 initial spend and balanced priority remain approved. Recovery check-in collection is deferred; workouts/recovery are excluded from Release 1 recommendation/ML; first-party data is excluded from shared-model training; OD-18 semantics remain.
+- RG-01–RG-07 are mandatory/pending. Product data/schema staging work is authorized. No hosted provider, paid spending, production migration, deployment, real-user data collection or external professional/provider review occurred.
 - Public production deployment and collection of real-user data are not authorized.
-- Part 02 cannot begin until Part 01 and the Project Blueprint are complete and approved by the owner.
+- Production use remains blocked by R-45 and the applicable RG gates. No separate hosted-provider or deployment authorization is implied.
 
-## Exact next actions
+## Exact next actions (current)
 
-1. Owner reviews and approves or revises `docs/01-ideation/USER_RESEARCH_PLAN.md`.
-2. Before any invitation, screener, interview, survey distribution, or data capture, owner explicitly authorizes the activities, channels, consent/recording approach, storage/retention, and any incentive; complete any required university/course ethics review.
-3. After explicit authorization, Codex executes the approved protocol and reports actual evidence separately from assumptions. Do not select a primary segment without the stated evidence criteria.
-4. Before further edits, inspect branch/status again and preserve all existing modified and untracked files.
+1. Preserve final serving bundle and the unchanged unified master; current Python 3.11 backend baseline is 66 passing tests.
+2. When an authorized disposable PostgreSQL runtime is available, validate the migration chain, compact importer/publication/RLS and read-only storage query. Do not connect to the hosted target, apply hosted migrations or reopen infrastructure setup as part of this completed increment.
+3. Design compatible serving references for existing meal/event FKs before service-write integration. Keep hosted publication gated by source review/runtime evidence and keep model training blocked pending rights-cleared interactions and fixed evaluation criteria.
 
 ## Handoff instructions
 
-No agent handoff is active. Part 01 remains Codex-owned. Cursor is not assigned work until Part 02 begins after Project Blueprint approval. This task has not contacted participants or collected any personal data.
+No agent handoff is active. Codex is executing the current owner-authorized increment; Cursor has not been assigned this work. No participants were contacted and no personal data was collected.
+
+## G6-ARCH-001 completion record
+
+- **Files created:** `docs/06-architecture/SYSTEM_ARCHITECTURE.md`; `ARCHITECTURE_DECISION_RECORDS.md`; `FINAL_TECH_STACK.md`; `DATABASE_ARCHITECTURE.md`; `BACKEND_ARCHITECTURE.md`; `FRONTEND_ARCHITECTURE.md`; `ML_ARCHITECTURE.md`; `DEPLOYMENT_ARCHITECTURE.md`; `ARCHITECTURE_IMPLEMENTATION_ROADMAP.md`.
+- **Files modified:** `AGENTS.md`; `docs/04-requirements/OPEN_DECISIONS.md`; `PROJECT_BLUEPRINT_DRAFT.md`; `docs/00-project-overview/REPOSITORY_ASSESSMENT.md`; `docs/PROJECT_MASTER_PLAN.md`; `PROJECT_STATUS.md`; `ACTIVE_TASK.md`; `DECISION_LOG.md`; `RISK_REGISTER.md`; `USER_ACTIONS.md`; `ITERATION_LOG.md`; `CHANGELOG.md`.
+- **Commands/research:** inspected repository instructions, Git status (initial recorded state and subsequent access-denied attempt), React/Vite source and package files, approved requirements, Blueprint, RG register, Iteration 3 feasibility documents, and project tracking. Reviewed official provider/technical pages; sources and access date are recorded in the architecture documents.
+- **Validation:** confirmed all nine required architecture documents exist; checked current approval/gate language, repository-assessment update, pricing/source references and roadmap boundary. Documentation-only; no tests/build, runtime, provider, migration, model, RLS/isolation, professional/legal or deployment verification.
+- **At G6-ARCH-001 close:** owner approval of ADRs, rights-cleared dataset/labels/coverage and algorithm, and selected provider/region/host remained open. The later G6-ARCH-002 owner instruction directs incremental TypeScript; it is no longer an open choice. RG-01–RG-07 remain mandatory/pending.
+- **Exact next actions:** owner reviews `docs/06-architecture/ARCHITECTURE_DECISION_RECORDS.md`; if G6 is accepted, owner separately authorizes Part 02 before any implementation. No production/provider/real-user work before applicable RG evidence and explicit approval.
+
+## G6-ARCH-002 — Owner architecture clarifications (2026-11-20)
+
+- **Owner direction:** G6 directionally accepted, subject to exact FastAPI JWT/RLS/workout-data isolation, authoritative data/calculation ownership, explicit ML acceptance criteria, and incremental TypeScript. Do not begin implementation.
+- **Files modified:** `docs/06-architecture/ARCHITECTURE_DECISION_RECORDS.md`, `FINAL_TECH_STACK.md`, `DATABASE_ARCHITECTURE.md`, `BACKEND_ARCHITECTURE.md`, `FRONTEND_ARCHITECTURE.md`, `ML_ARCHITECTURE.md`, `SYSTEM_ARCHITECTURE.md`, `DEPLOYMENT_ARCHITECTURE.md`, `ARCHITECTURE_IMPLEMENTATION_ROADMAP.md`; `docs/04-requirements/PROJECT_BLUEPRINT_DRAFT.md`; `docs/PROJECT_MASTER_PLAN.md`, `PROJECT_STATUS.md`, `ACTIVE_TASK.md`, `DECISION_LOG.md`, `RISK_REGISTER.md`, `USER_ACTIONS.md`, `ITERATION_LOG.md`, `CHANGELOG.md`.
+- **JWT/RLS decision:** Verify Supabase user JWT signature, issuer, audience, expiry and subject; derive identity only from verified `sub`. FastAPI recommender uses a dedicated non-BYPASSRLS/non-owner DB role, transaction-local verified identity claims and RLS. Role grants exclude workout/recovery schemas; no unrestricted service_role reads. Cross-account and denied-query test cases are documented, not run.
+- **Authority/ML:** Python server-side domain package owns target/macro calculation, nutrient scaling, meal validation/snapshots/totals; PostgreSQL is durable source of foods, target versions, meals, weight and workout records. Added a pre-registered HR@10 gate proposal with paired CI vs popularity, rights/label/split/leakage/baseline/eligibility/version requirements. No data/model result is claimed. Absolute threshold and split details remain for owner decision before test access.
+- **TypeScript:** Owner-directed incremental adoption for new/refactored modules and API contracts; no whole-app language rewrite.
+- **Validation:** Documentation/source checks only. No tests/build, migration, role, provider, data, model, deployment or M0 implementation performed. Final G6 approval remained pending at that iteration's close.
+
+## G6-ARCH-003 — Record G6 approval and M0 role-security criterion (2026-11-20)
+
+- **Owner decision:** G6 System Architecture approved as the agreed technical direction. Preserve all documented constraints, unresolved decisions, dependencies and pending RG-01–RG-07. Part 02/M0 require separate authorization.
+- **M0 blocking criterion:** Recommender runtime role is not owner of application tables; has neither `BYPASSRLS` nor superuser; inherits no privileged role, including transitively; and has no direct or indirect workout/recovery access through schemas, grants, views, functions, ownership chains or other privileged database objects. Verify role catalog attributes/memberships, object owners, effective grants and dependency paths; direct-table denial alone is insufficient.
+- **Files modified:** `docs/DECISION_LOG.md`, `docs/ACTIVE_TASK.md`, `docs/ITERATION_LOG.md`, `docs/CHANGELOG.md`, `docs/RISK_REGISTER.md`.
+- **Validation:** status and security wording cross-checked across the five requested records. Documentation-only; no tests, code, M0 tasks, migrations, provider setup, spending or deployment performed.
+- **Next:** wait for separate explicit owner authorization of Part 02/M0.
+
+## I4-REQ-002 revision record
+
+- **Files modified:** `docs/04-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md`, `FUNCTIONAL_REQUIREMENTS.md`, `ML_REQUIREMENTS.md`, `DATA_REQUIREMENTS.md`, `FIRST_RELEASE_SCOPE.md`, `ACCEPTANCE_CRITERIA.md`, `REQUIREMENT_TRACEABILITY_MATRIX.md`, `USER_JOURNEYS.md`, `PRELIMINARY_DOMAIN_MODEL.md`, `API_CONTRACT_DRAFT.md`, `PROJECT_BLUEPRINT_DRAFT.md`, `DATA_ML_PIPELINE_DRAFT.md`, `OPEN_DECISIONS.md`; plus `docs/PROJECT_MASTER_PLAN.md`, `PROJECT_STATUS.md`, `ACTIVE_TASK.md`, `ITERATION_LOG.md`, `DECISION_LOG.md`, `RISK_REGISTER.md`, `USER_ACTIONS.md` and `CHANGELOG.md`.
+- **Commands/validation:** read-only PowerShell/`rg` inspection of the affected documents; targeted checks confirmed nutrition-only FR-015/FR-017, AC-45/AC-46, future model gate, resolved OD-06 and iteration/decision tracking. No tests/builds were run (documentation-only). Git status attempt was blocked by external checkout access (`Permission denied`); no Git configuration was changed.
+- **Known remaining:** other G4/G5 decisions; dataset/provider/architecture selection; repository Git status (unavailable due access denial in this run).
+- **Next:** project owner reviews remaining open decisions; no application implementation until Project Blueprint approval.
+
+## I4-REQ-003 clarification record
+
+- **Files modified:** `docs/04-requirements/SOFTWARE_REQUIREMENTS_SPECIFICATION.md`, `ML_REQUIREMENTS.md`, `DATA_REQUIREMENTS.md`, `ACCEPTANCE_CRITERIA.md`, `REQUIREMENT_TRACEABILITY_MATRIX.md`, `API_CONTRACT_DRAFT.md`, `DATA_ML_PIPELINE_DRAFT.md`, `PRELIMINARY_DOMAIN_MODEL.md`, `PROJECT_BLUEPRINT_DRAFT.md`; plus this active-task record, the iteration log and changelog.
+- **Clarification:** Authorized workout services retain create/read/edit/history/delete access; account export and deletion include applicable workout records. Only the food recommendation service and ML feature/training/inference path are barred from workout/recovery information. Recovery check-in collection remains deferred.
+- **Validation:** Cross-checked API routes, export/delete contracts, AC-45 coverage, FR traceability, recommendation inputs, feature generation and model requests. Documentation-only; no tests/builds run. Git status remains unavailable due checkout access denial.
+- **Next:** Owner reviews remaining G4/G5 decisions. No implementation until Project Blueprint approval.
+
+## G4-G5-001 continuation — historical state before G4-DEC-002 (2026-11-20)
+
+This section records the state before the owner approved OD-05/13/14/15 and provisionally approved OD-21. Current status/actions are in the sections above and G4-DEC-002 below.
+
+- **Owner decisions recorded:** minimum age 18+; weight tracking is required P0 with optional logging frequency and no daily/recentness gate; initial development spend ₹0; balanced delivery priority.
+- **G4 verdict:** NOT PASSED. Material owner/specialist blockers OD-05, OD-13, OD-14, OD-15 and OD-21 are listed in `docs/04-requirements/OPEN_DECISIONS.md`. No resolution is inferred.
+- **G5 state:** M0–M5 milestone plan and zero-spend feasibility snapshot drafted in `docs/PROJECT_MASTER_PLAN.md`; assumes one developer at 10–15 focused hours/week, no dates. No provider or dataset selected.
+- **Files modified by this continuation:** `docs/04-requirements/FIRST_RELEASE_SCOPE.md`, `OPEN_DECISIONS.md`, `PROJECT_BLUEPRINT_DRAFT.md`, `SOFTWARE_REQUIREMENTS_SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`; `docs/PROJECT_MASTER_PLAN.md`, `PROJECT_STATUS.md`, `DECISION_LOG.md`, `RISK_REGISTER.md`, `USER_ACTIONS.md`, `ACTIVE_TASK.md`, `ITERATION_LOG.md`, and `CHANGELOG.md`.
+- **Validation:** PowerShell-native consistency check passed: 32 FR, 20 NFR, 4 DATA, 6 ML, 9 SPS, 7 SAFE and 51 AC IDs; all normative IDs are mentioned in the trace matrix, acceptance references resolve, and no duplicate definitions were found. Existing frontend `npm test` passed 4/4. Git status attempt returned the dubious-ownership error; state is unknown and no global Git setting was changed. No application code/data/migrations/deployment/paid service/participant research changed.
+- **Exact next actions:** owner resolves the G4 blockers and approves/revises the G5 plan; afterward, if authorized, proceed to G6 architecture comparison. No implementation before Part 01/Blueprint approval.
+
+## Historical G4-DEC-002 continuation — approved owner directions reconciled before governance revision (2026-11-20)
+
+- **Owner directions recorded:** OD-05 approved (configurable/declinable allocation; numeric guardrails gated); OD-13 approved (synthetic/local initially; deletion objectives and stale-processing suppression; no immediate backup-deletion promise); OD-14 approved (no first-party events/personal records for Release 1 shared-model training; analytics off by default; research separate; individual personalization distinct); OD-15 approved (no-recommendation/scope-limit response for medical/injury); OD-21 provisionally approved (two existing variants, decline/no-target, non-target workflows remain).
+- **External reviews still pending:** qualified nutrition review for OD-05/21; qualified medical/clinical review for OD-15; privacy/legal review for OD-13/14 and 18+ mechanism; provider capability verification for OD-13. No status collapsed into owner approval.
+- **G4:** NOT PASSED. Current G4 definition includes safety boundaries and acceptance criteria; there is no approved governance exception to defer mandatory review. Final audit remains necessary. G5 and G6 are not approved/authorized.
+- **Files modified:** `FUNCTIONAL_REQUIREMENTS.md`, `NON_FUNCTIONAL_REQUIREMENTS.md`, `DATA_REQUIREMENTS.md`, `ML_REQUIREMENTS.md`, `SECURITY_PRIVACY_SAFETY_REQUIREMENTS.md`, `FIRST_RELEASE_SCOPE.md`, `ACCEPTANCE_CRITERIA.md`, `REQUIREMENT_TRACEABILITY_MATRIX.md`, `USER_JOURNEYS.md`, `API_CONTRACT_DRAFT.md`, `DATA_ML_PIPELINE_DRAFT.md`, `PRELIMINARY_DOMAIN_MODEL.md`, `SOFTWARE_REQUIREMENTS_SPECIFICATION.md`, `PROJECT_BLUEPRINT_DRAFT.md`, `OPEN_DECISIONS.md`, `G4_FINAL_OWNER_DECISION_BRIEF.md`; plus `DECISION_LOG.md`, `RISK_REGISTER.md`, `PROJECT_STATUS.md`, `PROJECT_MASTER_PLAN.md`, `USER_ACTIONS.md`, this file, `ITERATION_LOG.md` and `CHANGELOG.md`.
+- **Validation:** PowerShell trace check passed: 32 FR, 20 NFR, 4 DATA, 6 ML, 9 SPS, 7 SAFE and 51 AC IDs; no duplicate definitions, all normative IDs represented in the matrix, and all acceptance references resolve. Existing frontend `npm test` passed 4/4. Targeted wording scan found no contradictory active release boundary; historical decision brief is marked superseded, and prior status in the active-task log is labeled historical. Git status remains unavailable due dubious ownership; no global Git setting changed. No implementation, migration, dataset selection, real-user data collection, deployment or spending.
+- **Exact next action:** owner arranges/records the listed qualified/privacy/provider reviews, then requests the G4 final audit and separately approves/revises G5. No G4 pass or G6 authorization is recorded.
+
+## Historical governance revision snapshot (superseded by G4-FINAL-001) — downstream professional and provider release gates (2026-11-20)
+
+- **Task ID:** G4-GOV-001.
+- **Assigned agent:** Codex.
+- **Objective/status:** Apply the owner-approved governance revision to treat pending professional/provider reviews as explicit mandatory downstream release gates. Documentation only; no G6 authorization or implementation.
+- **Files created:** `docs/04-requirements/RELEASE_GATE_REGISTER.md`.
+- **Files modified:** `docs/04-requirements/OPEN_DECISIONS.md`, `SOFTWARE_REQUIREMENTS_SPECIFICATION.md`, `ACCEPTANCE_CRITERIA.md`, `REQUIREMENT_TRACEABILITY_MATRIX.md`, `SECURITY_PRIVACY_SAFETY_REQUIREMENTS.md`, `DATA_REQUIREMENTS.md`, `ML_REQUIREMENTS.md`, `FIRST_RELEASE_SCOPE.md`, `PROJECT_BLUEPRINT_DRAFT.md`, `FUNCTIONAL_REQUIREMENTS.md`, `API_CONTRACT_DRAFT.md`, `DATA_ML_PIPELINE_DRAFT.md`; `docs/PROJECT_MASTER_PLAN.md`, `PROJECT_STATUS.md`, `DECISION_LOG.md`, `RISK_REGISTER.md`, `USER_ACTIONS.md`, this file, `ITERATION_LOG.md`, `CHANGELOG.md`.
+- **Historical status at that iteration:** RG-01–RG-07 were pending and mandatory. The then-current G4 audit said not ready because OD-01/04/18 remained open; that finding was superseded by G4-FINAL-001 above. G5 and Blueprint remain drafts; G6 is not authorized.
+- **Validation:** `py -3 validate_governance.py` passed: 32 FR, 20 NFR, 4 DATA, 6 ML, 9 SPS, 7 SAFE and 51 unique AC definitions; every normative requirement appears in the trace matrix; all AC references resolve; RG-01–RG-07 are present, pending and fully fielded; G4 owner blockers, AC-45/46 meaning, and M0–M5 constraints passed the scripted checks. Git status remained unavailable: the initial command returned the dubious-ownership error; a command-local safe.directory attempt then failed with `fatal: this operation must be run in a work tree` / `fatal: cannot come back to cwd: Permission denied`. No Git configuration was changed.
+- **Known blockers:** Owner decisions OD-01/04/18; all seven downstream gates pending; no dataset/provider selected.
+- **Exact next actions:** Owner resolves OD-01/04/18, reviews G4; separately approves/revises G5 and Blueprint; then may separately authorize G6. No implementation/provider setup/spending/real-user data/deployment.
+- **Handoff:** Continue planning only from this recorded state. Do not repeat accepted iterations or treat any external review as passed.
+
+
+
+
+
+## M0 current execution record and handoff — 2026-11-20
+
+- **Objective:** Complete only the owner-authorized M0 engineering-readiness tasks in the approved roadmap.
+- **Implementation status:** Frontend typed API boundary, FastAPI JWT/auth scaffold, transaction-local RLS claim helper, Python domain package boundary, local placeholders, trace map, threat model, nutrition-only allowlist and executable PostgreSQL role audit/denied-query scripts are present. Current recommendation route intentionally makes no database reads and returns 503 because no approved rights-cleared catalog/model is selected.
+- **Commands actually run:** In frontend, npm run typecheck (passed), npm test (32 passed), npm run build (passed). In backend, temporary isolated venv installed from backend pyproject; pytest -q backend/tests (13 passed, one Starlette TestClient deprecation warning). Full repository Python discovery with existing project venv plus temporary dependency path: 13 passed. Git status/diff inspected on fresh-main. PostgreSQL role runner was not run because psql/server binaries and the dedicated role/schema were absent.
+- **Known blocker:** R-45. Role catalog audit and denied-query SQL are not runtime verification. A PostgreSQL 18 data directory exists but was left untouched. Existing Supabase migration remains untracked, unverified and unapplied.
+- **Other dependencies:** Dataset rights/selection, algorithm, provider, hosting region and absolute ML threshold remain unresolved; no selection is made. RG-01–RG-07 remain pending. No M1, external provider, paid service, production migration, deployment, or real-user data.
+- **Exact next action:** After separate approval for prerequisites, use the official Supabase CLI local stack in a unique temporary directory (not the repo) with a reviewed synthetic-only fixture; do not install a standalone PostgreSQL server or apply the unverified migration. Adapt the M0 runner to execute SQL inside the local Supabase Postgres container, then execute role/indirect-access, JWT/RLS, cross-user and pool-cleanup tests. Stop after M0; obtain separate approval before M1.
+- **Validation status:** M0 is still in progress and must not be marked complete until database role ownership/flags/membership/grants/dependencies and denied queries pass on actual PostgreSQL.
+
+
+
+- **Files created:** M0 service/auth code, frontend TypeScript API files/config, M0 trace/threat/data-flow/allowlist docs, local security SQL and runner, backend tests/config; exact paths are listed in the latest M0-ENG-001 Iteration Log record.
+- **Files modified:** .gitignore, AGENTS.md, frontend/package.json and package-lock.json, docs/ACTIVE_TASK.md, CHANGELOG.md, DECISION_LOG.md, ITERATION_LOG.md, PROJECT_MASTER_PLAN.md, PROJECT_STATUS.md, RISK_REGISTER.md, USER_ACTIONS.md, the approved M0 roadmap, Project Blueprint and System Architecture status.
+
+## M0 closure verification update — 2026-11-20
+
+- PostgreSQL tooling discovery found no Docker CLI/daemon, no installed WSL distribution, and no `psql`, `initdb`, `pg_ctl` or `postgres` executable. PostgreSQL 18 directory presence was noted, but its data directory and services were not accessed or changed.
+- Executed `scripts/security/check-recommender-role.ps1` with only unused localhost placeholders. It exited 2 at the missing-`psql` guard before connecting. Neither SQL runtime script ran. R-45 remains Open/blocking; M0 is not complete.
+- Frontend `npm run typecheck` passed, `npm test` passed 32/32, and elevated-permission `npm run build` passed. Backend collection found 13 tests; auth/transaction module passed 4/4, but the API TestClient module stalled on the first case and was interrupted. No full-backend pass is claimed for this closure pass.
+- Registry-backed audit snapshot: 5 vulnerable dev-dependency entries (2 moderate, 3 high), production audit 0. The current registry refresh failed DNS; official advisory review additionally found a critical Vite advisory affecting installed 5.4.21, patched in 6.4.6. No dependency files were changed. Full details and options: `docs/06-architecture/M0_SECURITY_VERIFICATION_AND_NPM_TRIAGE.md`.
+
+## 2026-11-27 — Secure database foundation follow-up
+
+- **Objective:** Draft a forward-only corrective migration for the Supabase Phase 2 and catalogue schema, add security/ownership tests, and obtain a read-only hosted migration-history assessment. Do not apply migrations or run hosted SQL.
+- **Files created:** `supabase/migrations/202611270001_secure_database_foundation.sql`; `supabase/tests/secure_foundation_ownership.sql`; `backend/tests/test_secure_foundation_migration.py`; `docs/06-architecture/SUPABASE_DATABASE_FOUNDATION_ASSESSMENT.md`.
+- **Files modified:** `docs/06-architecture/SUPABASE_DEV_PROJECT_PREPARATION.md`; `docs/PROJECT_STATUS.md`; `docs/PROJECT_MASTER_PLAN.md`; `docs/ITERATION_LOG.md`; `docs/CHANGELOG.md`; this file. Existing Phase 2 and food-catalogue migrations were not edited.
+- **Commands executed:** Inspected local migration/source/docs and environment. `venv/Scripts/python.exe -m pytest -p no:cacheprovider backend/tests/test_secure_foundation_migration.py -q` — 10 passed; combined migration/role/catalog static tests — 14 passed. Full `backend/tests` collection attempted and blocked by missing `psycopg` and `jwt`. Temporary official CLI invocation via `npm exec` stalled without output and was cancelled; no CLI/config/cache was created, and no local DB was started.
+- **Security state:** Corrective design includes attested 18+ profiles without DOB, profile-owner FKs, validated workout composite owner FKs, normalized meal items, effective-dated target snapshots, UTC/IANA/local-date semantics, explicit approved-source predicates, least-privilege staging/runtime roles, RLS/grant/indirect-path migration audits and a local-only synthetic SQL integration fixture. None is runtime-verified.
+- **Remote state:** Owner reports no migration applied. The remote history/schema remain unverified pending dashboard sign-in handoff or secure CLI authentication. No hosted SQL, history repair, migration, or data upload occurred.
+- **Git state:** Read using `git -c safe.directory=<repo> status --short --branch`: `fresh-main...origin/fresh-main [ahead 1]`, with many modified and untracked files. The override was command-local; no global config was changed. Preserve all existing work; do not claim a clean tree.
+- **Exact next action:** Complete a read-only remote migration-history query with the official Supabase CLI after safe project linking and credential entry outside source/chat. If history/schema differs, stop and reconcile. Then run the synthetic ownership/security SQL only against a disposable local Supabase database. Keep R-45 and RG-01–RG-07 pending; do not start frontend integration or M1.
+- No system software, PostgreSQL service/data, external provider, production migration, deployment, paid service, or M1 work was changed or performed. RG-01–RG-07 remain pending.
+- Exact next action: provide an approved disposable local PostgreSQL server/client toolchain; review a synthetic-only fixture; execute both security SQL scripts and pooled-connection cleanup checks, then address/verify the dependency upgrade in a separate scoped change. Stop after M0.
+
+
+## Owner clarification — Supabase platform and food-catalogue pipeline — 2026-11-22
+
+The approved central platform is Supabase PostgreSQL/Auth/RLS, with Supabase Storage only for permitted assets where needed, plus FastAPI for authoritative nutrition calculations and recommendation APIs. Do not add a second application database or duplicate durable app records without an approved, justified architecture reason. ML training remains offline against audited, rights-cleared data; FastAPI serves only the evaluated model.
+
+The real food-catalogue ingestion and validation/promotion pipeline is explicitly planned as a post-M0 M2 deliverable. It must gate on source rights, preserve provenance, validate units/portions and quality, quarantine invalid/uncertain records, promote reviewed/versioned records idempotently into canonical Supabase PostgreSQL, and never promote synthetic/dummy fixtures. Synthetic fixtures remain isolated to development/testing.
+
+M0 remains the only currently authorized milestone and remains incomplete pending actual PostgreSQL runtime-role security verification. No Supabase provisioning, cost, M1/M2 work or production catalogue population occurred under this clarification. Exact next M0 action remains the disposable PostgreSQL 18 security-test setup/verification; do not advance milestones without separate owner authorization.
+
+## PC-DB-ML-002 — database foundation and recommendation readiness (2026-11-27)
+
+- **Objective:** Extend the local schema draft with user preferences and recommendation event metadata; define nutrition-only feature/ranking contracts; audit UCI Recipe Reviews; inspect remote Dev state read-only.
+- **Assigned agent:** Codex. No handoff occurred.
+- **Files created:** `supabase/migrations/202611270002_recommendation_events_and_preferences.sql`; `docs/06-architecture/SUPABASE_SCHEMA_FOUNDATION.md`; `docs/06-architecture/RECOMMENDATION_DATA_CONTRACT.md`; `docs/03-engineering-feasibility/UCI_RECIPE_REVIEWS_CANDIDATE_AUDIT.md`; `backend/tests/test_recommendation_contract_migration.py`.
+- **Files modified:** `supabase/tests/secure_foundation_ownership.sql`; `backend/tests/test_secure_foundation_migration.py`; database assessment/preparation; active task, master plan, project status, user actions, risk register, iteration log and changelog. Earlier migration files were not edited.
+- **Implementation:** Added owner-scoped preference codes; versioned served-slate metadata; candidate rank/catalogue-version rows; explicit feedback action rows; RLS and composite ownership FKs. The feature contract keeps deterministic nutrition eligibility separate from ranking, excludes workout/weight/recovery, and bars first-party events from Release 1 shared training. UCI #911 is an experimental candidate only; no dataset file/model/metrics were generated.
+- **Remote inspection:** Dashboard showed lowercase `platecoach` as `main PRODUCTION`, a first-migration prompt and zero public tables. A separate title-case `PlateCoach` project was paused with database controls disabled. Neither was labeled Dev; intended Dev migration history/schema remain unverified. No hosted query, SQL, CLI, resume action, migration, data upload, or secret handling occurred.
+- **Tests:** Focused command over migration, recommendation-contract, role-audit, catalogue-contract and FDC adapter tests — **31 passed**. Full root pytest collection failed on missing `psycopg`, missing `jwt`, and `platecoach_catalog` absent from the root import path. No packages were installed. SQL fixture and role audit were not run.
+- **Known blockers:** No PostgreSQL runtime proof of RLS/grants/role attributes/indirect paths/A-B isolation/pool cleanup. Migration chain is unapplied and depends on prior local migrations. FastAPI recommendation still returns 503; no meal-write API or trained model exists. UCI rights/provenance/label suitability remain unresolved. M0/R-45 and RG-01–RG-07 remain open/pending.
+- **Exact next actions:** Owner identifies and makes the intended Dev project available for read-only inspection, then verify its history/schema and reconcile the local chain. Execute SQL only in an approved disposable local Supabase stack. Continue source-rights/label audit before selecting data/model. No hosted migration or frontend integration.
+
+
+## M0 verification method correction — 2026-11-22
+
+The owner rejected the standalone PostgreSQL installation path. M0 database proof must use the official Supabase CLI local stack, isolated in a temporary directory from the repository's unverified migration. Environment check: Supabase CLI and Docker are absent; Node 22.19.0/npm 11.5.2 are present; WSL queries returned access denied; Windows registry reports Windows 10 Home Single Language / 26H2 / build 26300 / AMD64; C: has 58.2 GB free; RAM could not be read. Validate OS compatibility, WSL, virtualization and RAM before any authorized installation. Docker-compatible runtime installation/WSL changes require separate approval. Local stack port target is 55432, loopback only. Hosted Supabase checks require separate project authorization and are not part of local verification.
+
+## PC-DATA-001 — Food source decision and ingestion foundation — 2026-11-22
+
+- **Owner authorization:** Advance the named data/schema/pipeline/ML/integration workstreams despite incomplete M0. Do not spend effort on Docker/WSL unless a concrete implementation/test requires it. This does not redefine milestone scope or waive security/release gates.
+- **Repository baseline:** branch `fresh-main`, `fresh-main...origin/fresh-main [ahead 1]`. Existing modified tracked files and untracked artifacts were present before this task and preserved. No cleanup, reset or unrelated file rewrite performed.
+- **Source research:** Official USDA FDC terms/documentation/download pages; Open Food Facts official license/API docs; project-published Open Recipe Corpus terms/schema; Kaggle Food.com listing plus dataset catalogue/research paper; Kaggle license disclaimer; Allrecipes listing; IndicRecipeNutri Zenodo record. All accessed 2026-11-22; exact URLs/findings are in `docs/03-engineering-feasibility/DATASET_SOURCE_AUDIT.md`.
+- **Source disposition:** Select USDA FoodData Central Foundation Foods (CC0 1.0) as the initial generic nutrient-composition source. It is not evidence of Indian-market coverage. Open Recipe Corpus is a candidate only pending exact-snapshot/per-record provenance, translation, nutrition, and share-alike review. Do not select Food.com for product/model use until rights are clarified; no suitable rights-cleared preference-interaction source was found. No training data or model selected.
+- **Files created:** `docs/03-engineering-feasibility/DATASET_SOURCE_AUDIT.md`; `backend/src/platecoach_catalog/__init__.py`; `backend/src/platecoach_catalog/fdc_ingest.py`; `backend/tests/test_fdc_ingest.py`; `backend/tests/test_catalog_migration_contract.py`; `supabase/migrations/202611220001_food_catalog.sql`.
+- **Implementation:** The additive FDC adapter accepts an official Foundation JSON snapshot supplied locally, checks records/IDs/data type/numeric nutrient values and portion weights, preserves units/source metadata and repeated observations, quarantines malformed/duplicate records, writes checksummed versioned staging artifacts, and refuses to overwrite a non-empty staging directory. The additive Supabase migration defines rights/version gates, normalized foods/nutrients/portions and recipe/ingredient structures with RLS and authenticated read-only policies. It seeds no records and has not been applied. UI and existing demo behavior are untouched.
+- **Tests:** From `backend/`, `..\\venv\\Scripts\\python.exe -m pytest tests\\test_fdc_ingest.py tests\\test_catalog_migration_contract.py -q -p no:cacheprovider` — 12 passed, including manifest artifact hashes/row counts and static migration-role contract assertions. Tests use synthetic fixtures for unit behavior only. The full backend command `..\\venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider` was attempted; collection failed because the current environment lacks `psycopg` and `jwt`. No database runtime test or migration application occurred.
+- **Real-data command:** From `backend/`, with `PYTHONPATH=src`, ran `..\\venv\\Scripts\\python.exe -m platecoach_catalog.fdc_ingest --input %LOCALAPPDATA%\\PlateCoach\\source-data\\foundation-food-json-2026-10-29\\FoodData_Central_foundation_food_json_2026-10-29.json --output-dir %LOCALAPPDATA%\\PlateCoach\\staging\\fdc-foundation-2026-10-29-v5 --release-label "FoodData Central Foundation Foods 2026-10-29"`. It exited 0; manifest and actual counts are in the dataset audit. The command refuses to overwrite non-empty output directories.
+- **Data/model evidence (updated 2026-11-22):** The official FDC Foundation Foods October 2026 JSON snapshot was acquired outside Git and staged from actual source rows. Exact counts, hashes and limitations are in `docs/03-engineering-feasibility/DATASET_SOURCE_AUDIT.md`. No Food.com or recipe snapshot is present; no India-coverage claim, recommendation metric, or model-training result is claimed. The staged FDC rows have not been inserted or published in Supabase.
+- **Remaining blockers:** Secure a real preference-interaction dataset with explicit product-training/evaluation/artifact rights; define an India-relevant coverage rubric and complementary composition source; decide on recipe source after rights obligations review; obtain a suitable isolated local Supabase test environment for database migration/RLS validation. R-45 remains open; M0 is incomplete and RG-01–RG-07 remain pending. No production work.
+- **Exact next deliverable:** Create and review a reproducible non-production Supabase import/promotion adapter and validate the additive migration against an isolated local Supabase stack when that concrete integration test is possible; do not use hosted Supabase. Separately define an India-relevant coverage rubric/source and obtain rights-cleared recipe interaction data. Only after rights and label suitability are established, implement leakage-safe baselines and model evaluation. Stop before hosted provisioning/deployment; keep R-45 and RG-01–RG-07 as blockers.
+
+
+
+
+## ML-09 ML workstream update, 2026-11-29
+
+ML-09 completed one Food.com individual content ridge experiment. Unseen-recipe and five-support MAE gains were 0.0011 and 0.0062 stars versus bias, below the pinned 0.02 target. Known-user retrieval had zero hits in 256 queries versus five for popularity. NO-GO for final evaluation. Proposed next evidence is a matched within-person choice with recorded exposure and a later held-out choice. See [ML-09 results](03-engineering-feasibility/ML09_RESULTS.md).
+
+
+## ML-10 ML-only update, 2026-11-29
+
+ML-10 pairwise local pilot implementation complete. L2 logistic A-minus-B model, separate five-outcome records, randomized source/versioned cards, individual support-only fitting, frozen later evaluation, approval/consent gates and participant bootstrap summary implemented. Prepared 11 real source-linked cards. 56 focused tests passed with two existing fixture warnings. Genuine collection awaits owner and privacy/consent approval. See docs/03-engineering-feasibility/ML10_PILOT.md for commands, pilot design and prespecified criteria. No genuine participant choices collected.
+
+
+## ML-11 backend-only update, 2026-11-29
+
+ML-11 backend integration complete. Authenticated recommendation/feedback/model lifecycle APIs use individual L2 pairwise learning over domain-eligible candidates, default disabled, with consent-gated shadow/beta modes. In-memory user transactions, idempotent feedback, source/versioned presentation snapshots, reset and frozen evaluation metrics implemented. Local source adapter and exact commands in docs/03-engineering-feasibility/ML11_BACKEND.md. Focused integration suite passed 22 tests with one dependency warning. Beta remains inactive. Persistent storage and reviewed distinct evaluation-pair scheduling remain explicit dependencies.
+
+
+## ML-12 backend persistence, 2026-11-29
+
+ML-12 implemented PostgreSQL individual preference persistence with a private profile-linked JSONB aggregate, FORCE RLS, restricted backend role, transaction-local verified claims and row-locked updates. Feedback idempotency, concurrent updates, restart recovery, consent withdrawal, reset/delete and deterministic database-outage fallback are covered. Actual local PostgreSQL 18.7 / FastAPI focused suite: 23 passed, one existing dependency warning. Draft migration 202611290001_individual_preference_state.sql awaits DB-workstream chain review and separately authorized hosted execution. Tests used a minimal synthetic profile schema, not the complete hosted chain. See docs/03-engineering-feasibility/ML12_PERSISTENCE.md. No hosted changes, beta activation or genuine collection.
+
+
+## ML-13 frontend integration, 2026-11-29
+
+ML-13 connected Coach preference controls to authenticated APIs with in-memory token handling, consent acknowledgment, initialization, explicit outcomes, status, reset and withdrawal. Frontend tests 34 passed, build/typecheck passed; backend focused tests 23 passed with one existing warning. Complete seven baseline migrations plus ML-12 applied to fresh PostgreSQL 17; signed-JWT HTTP, server/repository restart recovery and Chrome UI/mobile regression passed on synthetic fixtures. Source/local demo and hosted dependencies are in docs/03-engineering-feasibility/ML13_FRONTEND.md. No hosted changes or real beta activation.
+
+
+## ML-14 hosted readiness, 2026-11-29
+
+ML-14 wired Supabase sign-in/session restoration/refresh, removed the local token connector, bound pending UI actions to account identity and composed durable preferences through the existing restricted runtime pools and catalogue repository. Default mode remains disabled. Reused pending-ml12.json for the eighth-migration handoff. Actual results: 38 frontend tests, build/typecheck passed; full backend 228 passed / 35 opt-in skips / 3 existing warnings; local PG17 eight-migration, two-owner RLS, HTTP restart and SDK refresh/browser flow passed. Hosted credentials were absent, so live compatibility remains pending. Exact configuration and owner-run verification in docs/03-engineering-feasibility/ML14_READINESS.md.

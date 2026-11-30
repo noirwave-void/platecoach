@@ -1,295 +1,168 @@
-import { useEffect, useMemo, useState } from "react";
-import ActivityStep from "./components/ActivityStep.jsx";
-import Dashboard, { ConfirmDialog, MealEditor } from "./components/Dashboard.jsx";
-import GoalStep from "./components/GoalStep.jsx";
-import StatsStep from "./components/StatsStep.jsx";
-import StepIndicator from "./components/StepIndicator.jsx";
-import { VERIFIED_FOOD_CATALOG } from "./data/foodCatalog.js";
-import {
-  ACTIVITY_OPTIONS,
-  DEFAULT_ACTIVITY_ID,
-  DEFAULT_GOAL_ID,
-  DEFAULT_PROFILE,
-  GOAL_OPTIONS,
-} from "./data/options.js";
+import { useEffect, useMemo, useState, useRef } from "react";
+import DemoCoach from "./components/PremiumCoach.jsx";
+import { ProfileOverview, ProfileEditor, TrainingView } from "./components/PremiumPages.jsx";
+import { PRESENTATION, demoRequest, sampleWeek } from "./api/demo.js";
+import AccountSession from "./components/AccountSession.jsx";
+import PreferencePanel from "./components/PreferencePanel.jsx";
+import MealEditor from "./components/MealEditor.jsx";
+import { AddActionSheet, WeightDialog, WorkoutDialog } from "./components/PrototypeForms.jsx";
+import { CoachView, DiaryView, HomeView, ProgressView } from "./components/PrototypeScreens.jsx";
+import { AppHeader, BottomNav, SetupFlow } from "./components/PrototypeShell.jsx";
+import { ACTIVITY_OPTIONS, DEFAULT_ACTIVITY_ID, DEFAULT_GOAL_ID, DEFAULT_PROFILE, GOAL_OPTIONS } from "./data/options.js";
+import { DEMO_FOOD_CATALOG } from "./data/demoCatalog.js";
 import { calculateDailyTargets } from "./lib/calculator.js";
-import { normalizeSavedMeal } from "./lib/mealNutrition.js";
+import { createFoodItem, normalizeSavedMeal, validateFoodDefinition } from "./lib/mealNutrition.js";
+import { isValidDateKey, isValidWeightKg, localDateKey, validateMealRecord, validateWorkout, validateWeightKg } from "./lib/prototype.js";
 
-const SESSION_KEY = "platecoach.phase1.session.v1";
+import {normalizeDietaryPattern} from "./lib/dietary.js";
 
-function defaultSession() {
-  return {
-    profile: { ...DEFAULT_PROFILE },
-    activityId: DEFAULT_ACTIVITY_ID,
-    goalId: DEFAULT_GOAL_ID,
-    targets: null,
-    meals: [],
-    customFoods: [],
-    training: [],
-    recovery: [],
-  };
+const STORAGE_KEY = PRESENTATION ? "platecoach.presentation.v1" : "platecoach.local.prototype.v2";
+const LEGACY_KEY = "platecoach.phase1.session.v1";
+const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+
+function emptySession() {
+  return { profile: { ...DEFAULT_PROFILE }, activityId: DEFAULT_ACTIVITY_ID, goalId: DEFAULT_GOAL_ID, targets: null, meals: [], customFoods: [], weights: [], workouts: [], coachFeedback: {}, dietaryPattern:"non_vegetarian", profileComplete: false };
 }
 
 function readSession() {
   try {
-    const saved = JSON.parse(window.sessionStorage.getItem(SESSION_KEY) ?? "null");
-    if (!saved || typeof saved !== "object") return defaultSession();
+    let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!saved && !PRESENTATION) {
+      const old = JSON.parse(sessionStorage.getItem(LEGACY_KEY) || "null");
+      if (old) saved = { ...old, profileComplete: Boolean(old.targets) };
+    }
+    if (!saved || typeof saved !== "object") return emptySession();
     return {
-      ...defaultSession(),
-      ...saved,
-      profile: { ...DEFAULT_PROFILE, ...(saved.profile ?? {}) },
-      activityId: ACTIVITY_OPTIONS.some((item) => item.id === saved.activityId)
-        ? saved.activityId
-        : DEFAULT_ACTIVITY_ID,
-      goalId: GOAL_OPTIONS.some((item) => item.id === saved.goalId) ? saved.goalId : DEFAULT_GOAL_ID,
+      ...emptySession(), ...saved,
+      dietaryPattern: normalizeDietaryPattern(saved.dietaryPattern),
+      profile: { ...DEFAULT_PROFILE, ...(saved.profile || {}) },
+      meals: Array.isArray(saved.meals) ? saved.meals.map(normalizeSavedMeal).filter(Boolean).map(meal => ({ ...meal, localDate: meal.localDate || localDateKey(), createdAt: meal.createdAt || new Date().toISOString() })).filter(meal => isValidDateKey(meal.localDate) && validateMealRecord(meal).valid) : [],
+      customFoods: Array.isArray(saved.customFoods) ? saved.customFoods.filter(food => validateFoodDefinition(food).valid) : [],
+      weights: Array.isArray(saved.weights) ? saved.weights.filter(entry => isValidDateKey(entry.date) && entry.date <= localDateKey() && isValidWeightKg(entry.weightKg)) : [],
+      workouts: (Array.isArray(saved.workouts) ? saved.workouts : Array.isArray(saved.training) ? saved.training : []).filter(entry => validateWorkout(entry).valid),
+      coachFeedback: saved.coachFeedback && typeof saved.coachFeedback === "object" ? saved.coachFeedback : {},
       targets: saved.targets && typeof saved.targets === "object" ? saved.targets : null,
-      meals: Array.isArray(saved.meals) ? saved.meals.map(normalizeSavedMeal).filter(Boolean) : [],
-      customFoods: Array.isArray(saved.customFoods) ? saved.customFoods : [],
-      training: Array.isArray(saved.training) ? saved.training : [],
-      recovery: Array.isArray(saved.recovery) ? saved.recovery : [],
     };
-  } catch {
-    return defaultSession();
-  }
-}
-
-function BrandMark() {
-  return (
-    <a className="brand" href="#top" aria-label="PlateCoach home">
-      <span className="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40" role="img"><circle cx="20" cy="20" r="16" /><circle cx="20" cy="20" r="10" /><path d="M20 10a10 10 0 0 1 9.2 6H20z" /></svg>
-      </span>
-      <span>plate<span>coach</span></span>
-    </a>
-  );
+  } catch { return emptySession(); }
 }
 
 function App() {
   const [session, setSession] = useState(readSession);
-  const [step, setStep] = useState(() => (readSession().targets ? 4 : 1));
-  const [targetDraft, setTargetDraft] = useState(null);
-  const [error, setError] = useState("");
-  const [mealEditor, setMealEditor] = useState(null);
-  const [confirmation, setConfirmation] = useState(null);
+  const [demoFoods,setDemoFoods]=useState([]);
+  const [demoReady,setDemoReady]=useState(!PRESENTATION);
+  const [sync,setSync]=useState("Connecting to local backend…");
+  const [connectionError,setConnectionError]=useState("");
+  const writes=useRef(Promise.resolve());
+  useEffect(()=>{
+    if (!PRESENTATION) return;
+    let active=true;
+    Promise.all([demoRequest("catalogue"),demoRequest("session")]).then(([catalogue,saved])=>{
+      if(!active)return;
+      setDemoFoods(catalogue.foods);setSession(saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession());setDemoReady(true);setSync("Saved to local database");
+    }).catch(e=>{if(active)setConnectionError(e.message);});
+    return ()=>{active=false;};
+  },[]);
+  useEffect(()=>{
+    if(!PRESENTATION||!demoReady)return;
+    setSync("Saving…");
+    writes.current=writes.current.catch(()=>{}).then(()=>demoRequest("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync("Saved to local database");setConnectionError("");});
+    writes.current.catch(e=>{setConnectionError(e.message);setSync("Save pending · retry a change");});
+  },[session,demoReady]);
+
+  const [view, setView] = useState("home");
+  const [profileEditor,setProfileEditor]=useState(null);
+  const [coachTab,setCoachTab]=useState("recommendations");
+  const [date, setDate] = useState(localDateKey());
+  const [setup, setSetup] = useState(null);
+  const [mealDraft, setMealDraft] = useState(null);
+  const [showActions, setShowActions] = useState(false);
+  const [weightDraft, setWeightDraft] = useState(null);
+  const [workoutDraft, setWorkoutDraft] = useState(null);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [view, setup?.step]);
 
   useEffect(() => {
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } catch {
-      // The app remains usable in a browser that blocks session storage.
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch { /* Keep the in-memory prototype usable if storage is blocked. */ }
   }, [session]);
 
-  const profile = targetDraft?.profile ?? session.profile;
-  const activityId = targetDraft?.activityId ?? session.activityId;
-  const goalId = targetDraft?.goalId ?? session.goalId;
-  const catalog = useMemo(
-    () => [...VERIFIED_FOOD_CATALOG, ...session.customFoods],
-    [session.customFoods],
-  );
-  const activityLabel = ACTIVITY_OPTIONS.find((item) => item.id === activityId)?.label ?? "Activity";
-  const goalLabel = GOAL_OPTIONS.find((item) => item.id === goalId)?.label ?? "Daily";
-
-  function updateProfile(field, value) {
-    if (targetDraft) {
-      setTargetDraft((current) => ({ ...current, profile: { ...current.profile, [field]: value } }));
-    } else {
-      setSession((current) => ({ ...current, profile: { ...current.profile, [field]: value } }));
-    }
-    setError("");
-  }
-
-  function updateChoice(field, value) {
-    if (targetDraft) setTargetDraft((current) => ({ ...current, [field]: value }));
-    else setSession((current) => ({ ...current, [field]: value }));
-  }
-
-  function continueFromStats() {
-    const invalid = [
-      [profile.age, "Age"], [profile.heightCm, "Height"], [profile.weightKg, "Weight"],
-    ].find(([value]) => !Number.isFinite(Number(value)) || Number(value) <= 0);
-    if (invalid) {
-      setError(`${invalid[1]} must be greater than zero.`);
-      return;
-    }
-    setStep(2);
-    setError("");
-  }
-
-  function calculateTargets() {
-    const activity = ACTIVITY_OPTIONS.find((item) => item.id === activityId);
-    try {
-      const targets = calculateDailyTargets({
-        age: profile.age,
-        heightCm: profile.heightCm,
-        weightKg: profile.weightKg,
-        sex: profile.sex,
-        activityFactor: activity?.factor,
-        goal: goalId,
-      });
-      if (targetDraft) {
-        setSession((current) => ({ ...current, ...targetDraft, targets }));
-        setTargetDraft(null);
-      } else {
-        setSession((current) => ({ ...current, targets }));
-      }
-      setStep(4);
-      setError("");
-    } catch (calculationError) {
-      setError(calculationError.message || "We couldn’t calculate that target. Check your details.");
-    }
-  }
-
-  function beginTargetEdit() {
-    setTargetDraft({
-      profile: { ...session.profile },
-      activityId: session.activityId,
-      goalId: session.goalId,
+  const catalog = useMemo(() => [...(PRESENTATION ? demoFoods : DEMO_FOOD_CATALOG), ...session.customFoods], [session.customFoods,demoFoods]);
+  const startSetup = (editing = false) => setSetup({ step: 1, editing, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } });
+  function updateSetup(field, value) {
+    setSetup(current => {
+      const base = current || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
+      return field === "name" || field === "age" || field === "sex" || field === "heightCm" || field === "weightKg"
+        ? { ...base, draft: { ...base.draft, profile: { ...base.draft.profile, [field]: value } } }
+        : { ...base, draft: { ...base.draft, [field]: value } };
     });
-    setStep(1);
-    setError("");
   }
-
-  function cancelTargetEdit() {
-    setTargetDraft(null);
-    setStep(4);
-    setError("");
+  function finishSetup(withTarget) {
+    const draft = (setup || { draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } }).draft;
+    let targets = null;
+    if (withTarget) {
+      const activity = ACTIVITY_OPTIONS.find(item => item.id === draft.activityId);
+      try { targets = calculateDailyTargets({ ...draft.profile, activityFactor: activity?.factor, goal: draft.goalId }); }
+      catch (error) { setSetup(current => ({ ...current, error: error.message })); return; }
+    }
+    setSession(current => ({ ...current, profile: draft.profile, activityId: draft.activityId, goalId: draft.goalId, dietaryPattern:normalizeDietaryPattern(draft.dietaryPattern), targets, profileComplete: true }));
+    setSetup(null);
   }
-
   function saveMeal(meal) {
-    setSession((current) => {
-      const exists = current.meals.some((savedMeal) => savedMeal.id === meal.id);
-      return {
-        ...current,
-        meals: exists
-          ? current.meals.map((savedMeal) => savedMeal.id === meal.id ? meal : savedMeal)
-          : [...current.meals, meal],
-      };
-    });
-    setMealEditor(null);
+    if (!validateMealRecord(meal).valid || !isValidDateKey(meal.localDate || date)) return;
+    const normalized = { ...meal, localDate: meal.localDate || date, createdAt: mealDraft?.meal?.createdAt || new Date().toISOString() };
+    setSession(current => ({ ...current, meals: current.meals.some(item => item.id === normalized.id) ? current.meals.map(item => item.id === normalized.id ? normalized : item) : [...current.meals, normalized] }));
+    setMealDraft(null);
+  }
+  function addMeal() { setShowActions(false); setMealDraft({ meal: null }); }
+  function saveCustomFood(food) { if (!validateFoodDefinition(food).valid) return; setSession(current => ({ ...current, customFoods: [...current.customFoods.filter(item => item.id !== food.id), food] })); }
+  function removeMeal(meal) { if (window.confirm(`Delete “${meal.title || meal.name}” from your log?`)) setSession(current => ({ ...current, meals: current.meals.filter(item => item.id !== meal.id) })); }
+  function addRecommendedRecipe(recipe, occasion) {
+    const items = recipe.items.map(item => { const food = catalog.find(record => record.id === item.foodId); return createFoodItem(food, item.quantity); });
+    setView("diary"); setMealDraft({ meal: { id: uid(), name: occasion, title: recipe.name, localDate: date, items } });
+  }
+  function saveWeight(entry) {
+    if (!validateWeightKg(entry.weightKg).valid || !isValidDateKey(entry.date) || entry.date > localDateKey()) return;
+    setSession(current => ({ ...current, weights: [...current.weights.filter(item => item.id !== entry.id && item.date !== entry.date), entry] }));
+    setWeightDraft(null);
+  }
+  function deleteWeight(entry) { if (window.confirm(`Delete the ${entry.weightKg} kg entry for ${entry.date}?`)) setSession(current => ({ ...current, weights: current.weights.filter(item => item.id !== entry.id) })); }
+  function saveWorkout(entry) {
+    if (!validateWorkout(entry).valid) return;
+    setSession(current => ({ ...current, workouts: current.workouts.some(item => item.id === entry.id) ? current.workouts.map(item => item.id === entry.id ? entry : item) : [...current.workouts, entry] }));
+    setWorkoutDraft(null);
+  }
+  function deleteWorkout(entry) { if (window.confirm(`Delete “${entry.name}” from workout history?`)) setSession(current => ({ ...current, workouts: current.workouts.filter(item => item.id !== entry.id) })); }
+  function addWeight() { setShowActions(false); setWeightDraft({ entry: null }); }
+  function addWorkout() { setShowActions(false); setWorkoutDraft({ entry: null }); }
+
+  if(PRESENTATION&&!demoReady)return <div className="prototype-app demo-welcome"><p className="eyebrow">PLATECOACH PRESENTATION</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Opening your local session and validated USDA catalogue."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
+  if(PRESENTATION&&!session.profileComplete&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED PRESENTATION · NO REAL ACCOUNTS</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or build your own synthetic profile.</p><div className="demo-welcome-actions"><button className="button button--primary" onClick={()=>setSession(sampleWeek(demoFoods))}>Explore the sample week →</button><button className="button button--outline" onClick={()=>startSetup()}>Start with goal setup</button></div><div className="demo-welcome-facts"><span><b>{demoFoods.length.toLocaleString()}</b> real USDA foods</span><span><b>Individual ML</b> learns from your choices</span><span><b>Local & durable</b> no hosted setup required</span></div><small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the local USDA snapshot.</small></div>;
+  if (!session.profileComplete || setup) {
+    const flow = setup || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
+    const draft = { ...flow.draft.profile, ...flow.draft };
+    return <div className="prototype-app prototype-app--setup"><SetupFlow step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => setSetup(current => ({ ...(current || flow), step, error: "" }))} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
   }
 
-  function addCustomFood(food) {
-    setSession((current) => ({ ...current, customFoods: [...current.customFoods, food] }));
-  }
-
-  function addTraining(entry) {
-    setSession((current) => ({ ...current, training: [...current.training, entry] }));
-  }
-
-  function addRecovery(entry) {
-    setSession((current) => ({ ...current, recovery: [...current.recovery, entry] }));
-  }
-
-  function confirmAction() {
-    if (confirmation?.kind === "reset") {
-      try { window.sessionStorage.removeItem(SESSION_KEY); } catch { /* Reset in-memory even if storage is blocked. */ }
-      setSession(defaultSession());
-      setStep(1);
-      setTargetDraft(null);
-    } else if (confirmation?.kind === "delete-meal") {
-      setSession((current) => ({ ...current, meals: current.meals.filter((meal) => meal.id !== confirmation.meal.id) }));
-    }
-    setConfirmation(null);
-  }
-
-  function addMeal() {
-    setMealEditor({ meal: null });
-  }
-
-  return (
-    <div className="app-shell" id="top">
-      <header className="topbar">
-        <BrandMark />
-        <div className="topbar__tagline"><span className="status-dot" aria-hidden="true" /> A simple plan for your day</div>
-      </header>
-
-      <main className="page-content">
-        {step < 4 ? (
-          <>
-            <div className="setup-heading">
-              <div>
-                <span className="eyebrow">PLATECOACH · PHASE 1</span>
-                <p className="setup-heading__note">{targetDraft ? "Update your target. Your meal log will stay right where it is." : "A few thoughtful choices. One clear daily target."}</p>
-              </div>
-              {targetDraft ? (
-                <button className="button button--quiet" onClick={cancelTargetEdit} type="button">Cancel target edit</button>
-              ) : (
-                <div className="privacy-note"><span aria-hidden="true">▣</span> Saved only for this browser session</div>
-              )}
-            </div>
-            <StepIndicator currentStep={step} />
-            {step === 1 && <StatsStep error={error} onChange={updateProfile} onContinue={continueFromStats} profile={profile} />}
-            {step === 2 && (
-              <ActivityStep
-                onBack={() => setStep(1)}
-                onContinue={() => setStep(3)}
-                onSelect={(nextId) => updateChoice("activityId", nextId)}
-                selectedId={activityId}
-              />
-            )}
-            {step === 3 && (
-              <GoalStep
-                error={error}
-                onBack={() => setStep(2)}
-                onCalculate={calculateTargets}
-                onSelect={(nextId) => updateChoice("goalId", nextId)}
-                selectedId={goalId}
-                submitLabel={targetDraft ? "Save updated target" : "Calculate my target"}
-              />
-            )}
-          </>
-        ) : (
-          <Dashboard
-            activityLabel={activityLabel}
-            catalog={catalog}
-            goalLabel={goalLabel}
-            meals={session.meals}
-            onAddMeal={addMeal}
-            onDeleteMeal={(meal) => setConfirmation({ kind: "delete-meal", meal })}
-            onEditMeal={(meal) => setMealEditor({ meal })}
-            onEditTargets={beginTargetEdit}
-            onResetSession={() => setConfirmation({ kind: "reset" })}
-            recovery={session.recovery}
-            training={session.training}
-            onAddTraining={addTraining}
-            onAddRecovery={addRecovery}
-            targets={session.targets}
-          />
-        )}
-      </main>
-
-      <footer className="app-footer"><span>PlateCoach</span><span>Small steps, steady progress.</span></footer>
-
-      {mealEditor && (
-        <MealEditor
-          catalog={catalog}
-          initialMeal={mealEditor.meal}
-          onCancel={() => setMealEditor(null)}
-          onSave={saveMeal}
-          onSaveCustomFood={addCustomFood}
-        />
-      )}
-      {confirmation?.kind === "reset" && (
-        <ConfirmDialog
-          title="Start over?"
-          message="This will clear your current target and today's meal log. This action cannot be undone."
-          confirmLabel="Start over"
-          onCancel={() => setConfirmation(null)}
-          onConfirm={confirmAction}
-        />
-      )}
-      {confirmation?.kind === "delete-meal" && (
-        <ConfirmDialog
-          title={`Delete ${confirmation.meal.name}?`}
-          message="This meal and its food items will be removed from today's totals."
-          confirmLabel="Delete meal"
-          onCancel={() => setConfirmation(null)}
-          onConfirm={confirmAction}
-        />
-      )}
-    </div>
-  );
+  return <div className="prototype-app">
+    <div className="app-backdrop" aria-hidden="true"/>
+    {PRESENTATION&&<div className="presentation-banner"><span><i/> Presentation session <b>· synthetic participant</b></span><span>{demoFoods.length.toLocaleString()} USDA foods · {sync}</span><button onClick={()=>{if(confirm("Replace only the synthetic presentation log with the sample week? Learned preferences stay saved."))setSession(sampleWeek(demoFoods));}}>Load sample week</button></div>}
+    {connectionError&&<div className="demo-error" role="alert">{connectionError}</div>}
+    <AppHeader currentPage={({home:"Overview",diary:"Nutrition",coach:"Coach",training:"Training",progress:"Progress",profile:"Profile"})[view]} storageLabel={PRESENTATION?sync:undefined} date={new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`))} profileName={session.profile.name} onEditProfile={() => setView("profile")}/>
+    <main className="app-main" key={view}>
+      {view === "home" && <HomeView profile={session.profile} targets={session.targets} meals={session.meals} date={date} onAddMeal={addMeal} onEditMeal={meal => setMealDraft({ meal })} onDeleteMeal={removeMeal} onNavigate={setView} onEditProfile={() => setView("profile")}/>}
+      {view === "diary" && <DiaryView meals={session.meals} date={date} setDate={setDate} onAddMeal={addMeal} onEditMeal={meal => setMealDraft({ meal })} onDeleteMeal={removeMeal}/>}
+      {view === "coach" && !PRESENTATION && <AccountSession>{provider => <PreferencePanel date={date} sessionProvider={provider} />}</AccountSession>}
+      {view === "coach" && !PRESENTATION && <CoachView targets={session.targets} meals={session.meals} date={date} onAddRecipe={addRecommendedRecipe} feedback={session.coachFeedback} onFeedback={(id, value) => setSession(current => ({ ...current, coachFeedback: { ...current.coachFeedback, [id]: current.coachFeedback[id] === value ? "" : value } }))}/>}
+      {view === "coach" && PRESENTATION && <DemoCoach key={session.dietaryPattern} dietaryPattern={session.dietaryPattern} date={date} targets={session.targets} initialTab={coachTab} revision={session.meals} flush={()=>{const pending=writes.current.catch(()=>{}).then(()=>demoRequest("session",{method:"PUT",body:JSON.stringify(session)}));writes.current=pending;return pending;}} onLogFood={food=>{setMealDraft({meal:{id:uid(),name:"Lunch",title:food.name,localDate:date,items:food.recipeIngredients ? food.recipeIngredients.map(part=>createFoodItem(part.food,part.grams*(food.portionScale||1))) : [createFoodItem(food,100*(food.portionScale||1))]}});}}/>}
+      {view === "profile" && <ProfileOverview session={session} onEdit={()=>setProfileEditor("profile")} onGoals={()=>setProfileEditor("goals")} onPersonalize={()=>{setCoachTab("personalize");setView("coach");}} onDietChange={dietaryPattern=>setSession(current=>({...current,dietaryPattern}))}/>}
+      {view === "training" && <TrainingView workouts={session.workouts} onAdd={addWorkout} onEdit={entry=>setWorkoutDraft({entry})} onDelete={deleteWorkout}/>}
+      {view === "progress" && <ProgressView meals={session.meals} date={date} weights={session.weights} workouts={session.workouts} onAddWeight={addWeight} onEditWeight={entry => setWeightDraft({ entry })} onDeleteWeight={deleteWeight} onAddWorkout={addWorkout} onEditWorkout={entry => setWorkoutDraft({ entry })} onDeleteWorkout={deleteWorkout}/>}
+    </main>
+    <BottomNav active={view} onNavigate={setView} onAdd={() => setShowActions(true)}/>
+    {profileEditor&&<ProfileEditor kind={profileEditor} session={session} onClose={()=>setProfileEditor(null)} onSave={next=>{setSession(next);setProfileEditor(null);}}/>}
+    {mealDraft && <MealEditor isNew={!session.meals.some(m=>m.id===mealDraft.meal?.id)} catalog={catalog} initialMeal={mealDraft.meal} onCancel={() => setMealDraft(null)} onSave={saveMeal} onSaveCustomFood={saveCustomFood}/>}
+    {showActions && <AddActionSheet onClose={() => setShowActions(false)} onAddMeal={addMeal} onAddWeight={addWeight} onAddWorkout={addWorkout}/>}
+    {weightDraft && <WeightDialog initialWeight={weightDraft.entry} onClose={() => setWeightDraft(null)} onSave={saveWeight}/>}
+    {workoutDraft && <WorkoutDialog initialWorkout={workoutDraft.entry} onClose={() => setWorkoutDraft(null)} onSave={saveWorkout}/>}
+  </div>;
 }
 
 export default App;

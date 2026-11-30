@@ -44,3 +44,11 @@ This assessment is based on the local checkout inventory and source inspection. 
 - Recipe nutrition units must be checked against the actual dataset card before converting `%DV` to grams.
 - Dataset metrics must not be claimed until computed from the real Food.com files.
 - Untracked repository artifacts need careful preservation.
+
+## G6 source reinspection update — 2026-11-20
+
+This section supersedes time-sensitive implementation observations above where the working tree has since changed. The latest source inspection found the frontend writes app state to browser `localStorage` (with legacy `sessionStorage` migration) and includes profile/goal setup, quantity-based meals, daily diary/totals, weight progress, workout logging/history, and automatic demo recipe combinations/standalone suggestions. The recommendation catalogue is synthetic; ranking is deterministic and explicitly not trained ML. No auth provider client, authenticated API, server database integration, rights-cleared production food catalogue, dataset snapshot, model training/evaluation artifacts or model serving path was found in the inspected frontend package/source. Therefore browser-local persistence is not persistent account data and does not meet real-user requirements.
+
+Source modules are grouped into `components`, `data` and `lib`, with `App.jsx` owning app-wide profile/targets/meals/custom-foods/weights/workouts/navigation state and localStorage synchronization. Reusable candidates include the React views/forms/shell, calculator, food quantity/nutrition aggregation, workout/weight forms and current design system. Technical debt includes implicit JavaScript contracts, central state/orchestration, no repository/API/auth boundary, demo values and a synthetic untrained ranker. The G6 recommendation is focused refactor/extension, preserving the current design and working behavior; no rebuild is recommended without implementation evidence. See `docs/06-architecture/FRONTEND_ARCHITECTURE.md`.
+
+This was a source inspection only; no account isolation, browser journey, backend, RLS, dataset, model or provider runtime was tested. Existing modified/untracked files were preserved.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FOOD_UNITS, NUTRIENT_FIELDS } from "../lib/mealNutrition.js";
+import { FOOD_UNITS, NUTRIENT_FIELDS, validateFoodDefinition } from "../lib/mealNutrition.js";
 
 export default function CustomFoodForm({ onCancel, onSave }) {
   const [name, setName] = useState("");
@@ -18,27 +18,29 @@ export default function CustomFoodForm({ onCancel, onSave }) {
     const nutrition = Object.fromEntries(
       NUTRIENT_FIELDS.map(({ key }) => [key, Number(values[key])]),
     );
-    if (!name.trim()) {
-      setError("Enter a food name.");
-      return;
-    }
     if (Object.values(values).some((value) => value.trim() === "") ||
         Object.values(nutrition).some((value) => !Number.isFinite(value) || value < 0)) {
       setError("Enter verified label values of zero or more for every nutrient.");
       return;
     }
-    onSave({
+    const food = {
       id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
       name: name.trim(),
       unit,
       basisAmount: selectedUnit.basisAmount,
       nutrition,
       source: "user",
-    });
+    };
+    const validation = validateFoodDefinition(food);
+    if (!validation.valid) {
+      setError(validation.error);
+      return;
+    }
+    onSave(food);
   }
 
   return (
-    <form className="custom-food-form" onSubmit={submit}>
+    <form className="custom-food-form" noValidate onSubmit={submit}>
       <div className="custom-food-form__notice">
         Use values from a package label or another source you trust. PlateCoach does not
         supply or estimate missing nutrition values.

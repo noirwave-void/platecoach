@@ -7,15 +7,18 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/lib/mealNutrition.test.js"
+    "test": "node --experimental-strip-types --test src/lib/dietary.test.js src/lib/foodSearch.test.js src/lib/coachPlans.test.js src/lib/mealNutrition.test.js src/lib/prototype.test.js src/api/http.test.mjs src/api/preferences.test.mjs src/api/session.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
     "gsap": "^3.15.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "4.7.0",
+    "typescript": "^7.0.2",
     "vite": "5.4.21"
   }
 }

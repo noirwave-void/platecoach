@@ -1,0 +1,31 @@
+{
+  "created": "2026-11-30",
+  "method": "OpenAI built-in image_gen; original generated assets requested by project owner",
+  "usage": "Bundled PlateCoach presentation images, no external image URLs or third-party source photography. Approximate ingredient illustrations, not nutrient measurement or exact portion photographs. Nutrition derives exclusively from USDA ingredient quantities.",
+  "assets": [
+    {
+      "file": "chicken-rice.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. A matte charcoal bowl with cooked white rice, sliced roasted skinless chicken breast and raw green broccoli florets, substantial lunch. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    },
+    {
+      "file": "lentil-rice.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. An ivory stoneware bowl of cooked brown-green lentils alongside fluffy white rice. Only lentils and rice. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    },
+    {
+      "file": "banana-oats.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. A generous dark ceramic breakfast bowl of thick plain yogurt, banana coins and rolled oats. Only these three ingredients. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    },
+    {
+      "file": "egg-avocado.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. A warm gray plate of fluffy white rice, two hard-boiled eggs halved and sliced avocado. Only these three ingredients. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    },
+    {
+      "file": "chicken-lentils.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. A low dark bowl of cooked brown lentils, sliced roasted chicken breast and raw broccoli florets. No rice. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    },
+    {
+      "file": "yogurt-mini.png",
+      "prompt": "Use case: photorealistic-natural. Asset: nutrition app meal photograph. A small ivory snack bowl of plain yogurt, a few banana coins and a modest sprinkle of rolled oats. Small snack portion. Premium natural editorial food photography, realistic textures, one single dish filling a square frame, overhead three-quarter angle, dark charcoal stone tabletop, soft warm daylight upper left. No hands, cutlery, sauces, oil, herbs, additional toppings, text, brands or watermarks. Represent only specified ingredients. Consistent restrained photographic series."
+    }
+  ]
+}

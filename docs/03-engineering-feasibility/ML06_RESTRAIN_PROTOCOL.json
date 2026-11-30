@@ -1,0 +1,125 @@
+{
+  "protocol_id": "ML06-RESTRAIN-v1-PROPOSED",
+  "status": "requires_owner_approval_before_any_real_fit",
+  "source": "OSF wsqyn Final_data_primary_analyses.csv",
+  "source_sha256": "1f5c9f5015aa5709dae8dcbba1178b1e4fb4500b8a940f0aa60eb6b308b7edd1",
+  "catalogue_sha256": "10fa9ae16fdde2b4d2c1c8464e72632fbbfa47f9e7011a40cdbd9c7eba9a65d9",
+  "label": {
+    "field": "Taste",
+    "scale": [
+      0,
+      100
+    ],
+    "zero_is_valid": true,
+    "imputation": "none"
+  },
+  "chronology": "unavailable; cross-sectional group experiments only",
+  "split": {
+    "implementation": "platecoach_ml.alternatives.group_split",
+    "seed": "ml06-v1",
+    "group_fraction": {
+      "train": 0.8,
+      "validation": 0.1,
+      "test": 0.1
+    },
+    "participant_group": "source-namespaced HMAC user key",
+    "food_group": "restrain: plus sorted unique non-stopword food-name tokens",
+    "fit": "train-user x train-food cell only",
+    "tune": [
+      "validation_food",
+      "validation_user",
+      "validation_both"
+    ],
+    "locked": [
+      "test_food",
+      "test_user",
+      "test_both"
+    ],
+    "unused": "validation-user x test-food and test-user x validation-food",
+    "no_label_dependent_splitting": true,
+    "identity_key_fingerprint": "bbfef528d354d6302d479e4cba542a0a65ccf37f49cb1501a069b572bcd1b8e8"
+  },
+  "features": [
+    "train-vocabulary food-name tokens",
+    "verified source SubCategory"
+  ],
+  "exclude": [
+    "raw FoodID/image code in content predictors; ID bias allowed only as a benchmark",
+    "images/CLIP",
+    "demographics",
+    "clinical/questionnaire columns",
+    "FoodCategory Eat More/Less",
+    "final mean ratings/counts",
+    "perceived health/nutrition",
+    "workouts",
+    "weight",
+    "recovery",
+    "soreness",
+    "fatigue"
+  ],
+  "nutrition": "no quantitative composition supplied by this source; separate independently verified eligibility fixtures",
+  "methods": [
+    "global training mean",
+    "shrunken training-category mean",
+    "observed-positive popularity (ranking only)",
+    "regularized user/item rating bias",
+    "binary content cosine (ranking only)",
+    "L2 food-name/category regression",
+    "experimental bias/content hybrid (ranking only)"
+  ],
+  "tuning": {
+    "ridge_lambda": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "fixed_optimizer_steps": 100,
+    "step_size": 0.5,
+    "feedback_shrinkage": [
+      1.0,
+      5.0,
+      10.0
+    ],
+    "no_test_tuning": true
+  },
+  "primary": {
+    "metric": "participant-macro MAE in original 0-100 units",
+    "cohort": "test_food",
+    "practical_gain": "at least 2 VAS points lower MAE than the best non-ML validation-selected baseline",
+    "uncertainty": "paired participant bootstrap 10000 draws seed 23; 95% lower bound of baseline-minus-model MAE above zero"
+  },
+  "secondary": [
+    "participant-macro RMSE",
+    "MAE divided by 100",
+    "food-macro MAE",
+    "source SubCategory performance",
+    "vocabulary/candidate/user coverage",
+    "new-user zero-history performance",
+    "new-user three-rating support performance",
+    "food-group bootstrap and exposure-block sensitivity alongside participant bootstrap; no population-wide certainty claim"
+  ],
+  "cold_start": {
+    "support": "For validation_user/test_user only: select three observed train-food ratings by a predeclared food-key hash, never by rating; remaining observed train-food ratings are queries",
+    "minimum_queries": 3,
+    "insufficient_support": "report and abstain from calibrated-cohort metric; retain zero-history evaluation",
+    "shared_parameter_updates": false,
+    "both_new": "optional support from train-food cells of same held-out participant only; no query-food ratings"
+  },
+  "ranking": {
+    "candidates": "only observed held-out query foods rated by that participant",
+    "positive": "observed Taste >= 75",
+    "ndcg_at": 3,
+    "minimum_candidates": 4,
+    "recall_at_3_requires": "at least four query candidates and at least one observed positive",
+    "ndcg_10_recall_10": "not acceptance metrics when candidate count <=10; may be descriptive only with explicit triviality warning",
+    "unobserved": "unknown, never negative"
+  },
+  "support_proposed_success": "For eligible new-user calibrated cohort, at least 2 VAS-point MAE gain vs same no-support model with positive paired bootstrap lower bound; otherwise no personalization claim",
+  "safety": {
+    "eligibility_violations": 0,
+    "unknown_required_evidence": "exclude",
+    "test_fixtures_only": true,
+    "source_user_nutrition_compliance": "unmeasurable"
+  },
+  "production_transfer": "Experimental source success is insufficient. Require independently reviewed shared-feature catalogue coverage, portion/ingredient/allergen evidence, India-relevant evaluation and all applicable gates. No first-party shared-model training."
+}

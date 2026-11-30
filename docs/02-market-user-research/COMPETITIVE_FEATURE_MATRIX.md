@@ -1,0 +1,81 @@
+# Competitive Feature Matrix — Revised Iteration 2A
+
+**Research snapshot accessed:** 2026-11-20. This is a claims audit of official public sources, not hands-on product testing. Feature codes mean: **Yes** = explicitly evidenced in the cited source; **Partial** = limited by tier, device, region, workflow, or only overlaps part of the described job; **Not evidenced** = not found in sources reviewed and does not mean unavailable. Vendor descriptions establish claims/capabilities, not recommendation quality or user outcomes.
+
+## Inclusion and scope
+
+Products were included if official sources described one or more parts of the same user job: meal/nutrient tracking, personalized food suggestions, adaptive nutrition targets, workout generation/logging, readiness/recovery guidance, integrated coaching, or conversational health/fitness assistance. Relevance to the user job took priority over popularity. Included: India-oriented services (Healthify, FITTR, GOQii), broad nutrition tools (fatsecret, Samsung Health, Lose It!, Calorie Mama, MyPlate, MyFitnessPal, Cronometer), adaptive nutrition products (MacroFactor, Carbon, RP Diet Coach), workout specialists (Fitbod, Hevy, Garmin), and readiness ecosystems (WHOOP, Fitbit, Oura, Ultrahuman). ChatGPT Health is included as a prompt-driven general assistant substitute, with its geographic and data-connection limits called out.
+
+“MyPlate” is ambiguous across products. This report's current product row refers to K-UBE's current app listing (`myplate.world` / App Store and Play listing), not the discontinued LIVESTRONG MyPlate service; the 2022 Cathcart abstract says “My Plate” without enough publisher detail in its abstract to safely identify it as the same current product. The USDA MyPlate nutrition guide is not a tracking competitor. Livestrong's own/currently surfaced product distinction says its MyPlate tracker was discontinued July 2023. [K-UBE app about page](https://myplate.world/about/); [current K-UBE App Store listing](https://apps.apple.com/us/app/myplate-calorie-deficit-app/id6744751535). Accessed 2026-11-20.
+
+## Recommendation taxonomy
+
+The seven categories are not interchangeable. **Same-day cross-domain next action** is narrowly defined as: *Can the product recommend one suitable action for today using available information about nutritional intake, remaining nutrition requirements, recent training and self-reported physical condition, give an understandable reason, and communicate uncertainty?* “Yes” requires all of those elements to be explicitly evidenced in the reviewed public source. “Partial” means a documented overlap exists but at least one of the required domains, signal types, same-day scope, explanation, or uncertainty is not established. No vendor marketing phrase alone establishes quality.
+
+| Code | Recommendation type | What counts as evidence |
+|---|---|---|
+| R1 | Meal/food recommendations | Specific foods, meals, recipe swaps, or portions suggested for the user. |
+| R2 | Adaptive calorie/macro targets | Calorie/macro targets change based on a user's progress, intake, weight trend, goals, or check-in. |
+| R3 | Conversational coaching prompts | User asks questions and receives contextual meal/training/wellness guidance in chat or assistant interface. |
+| R4 | Next-workout generation | A future/session workout is selected or composed from goals, history, equipment, schedule, or preferences. |
+| R5 | Device-derived readiness/recovery recommendations | Wearable/physiological or sleep/activity signals drive readiness/rest/training advice. |
+| R6 | Human coach/trainer recommendations | A human professional provides customized plans, feedback, or action suggestions. |
+| R7 | Same-day cross-domain next action | Meets the complete definition above; otherwise code Partial or Not evidenced. |
+
+## Feature codes by product and recommendation type
+
+| Product / region or dependency | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
+|---|---|---|---|---|---|---|---|
+| Healthify, India-facing app; Healthify+ / HealthifySmart vary by tier | Yes | Partial | Yes | Partial | Not evidenced | Yes | Partial |
+| FITTR Coaching, India; coach-led | Partial | Partial | Yes | Yes | Partial | Yes | Partial |
+| FITTR ONE One AI, USA-facing material | Yes | Not evidenced | Yes | Partial | Not evidenced | Yes (coach authors plan) | Partial |
+| GOQii, India coaching/wearable ecosystem | Partial | Partial | Yes (coach communication; AI inputs are claimed in Nutrigenius) | Partial | Partial | Yes | Partial |
+| fatsecret, country/tier varies | Yes | Partial | Partial (Smart Assistant) | Not evidenced | Not evidenced | Partial (Clinic) | Partial |
+| Samsung Health; nutrition beta/AI features US-only per 2026 notice | Partial | Partial | Partial | Yes (Running Coach; other workout tracking) | Yes (device-linked sleep/energy) | Not evidenced | Partial |
+| Lose It!, reviewed US App Store and official help | Partial | Partial | Partial (voice/AI logging; advice not established) | Not evidenced | Not evidenced | Not evidenced | Not evidenced |
+| Calorie Mama / Food AI | Yes | Partial | Partial (nutrition assistance) | Partial (workout content; no personalized generation evidenced) | Not evidenced | Not evidenced | Not evidenced |
+| MyPlate by K-UBE; current store listing, US evidence | Yes | Partial | Partial (personalized guidance claim) | Partial (activity log) | Not evidenced | Not evidenced | Not evidenced |
+| MyFitnessPal; region/tier varies | Partial | Partial | Partial (guided planner; no chat coach evidenced) | Partial | Not evidenced | Not evidenced | Not evidenced |
+| Cronometer / Crono Coach | Partial | Partial | Yes (company-described AI coach) | Partial | Partial | Not evidenced | Partial |
+| MacroFactor | Partial | Yes | Partial (check-in coaching, not open chat established) | Partial (separate Workouts app) | Not evidenced | Not evidenced | Partial |
+| Carbon Diet Coach | Not evidenced (logging/planning more than recommendations) | Yes | Partial (coach-style feedback/check-ins) | Not evidenced | Not evidenced | Not evidenced | Not evidenced |
+| RP Diet Coach | Yes (planned meals/alternatives) | Yes (weekly check-in adjustments) | Partial (coach-like prompts/reminders) | Partial (training/diet synchronization, separate training product) | Not evidenced | Partial (professional nutrition authorship/education; not per-user human service evidenced) | Partial |
+| Fitbod | Not evidenced | Not evidenced | Partial | Yes | Partial (recovery inferred from activity/training log) | Not evidenced | Not evidenced |
+| Hevy | Not evidenced | Not evidenced | Not evidenced | Partial (program/progression suggestions) | Not evidenced | Partial (paid Trainer) | Not evidenced |
+| WHOOP | Not evidenced | Not evidenced | Yes (AI Coach) | Partial | Yes | Not evidenced | Partial |
+| Fitbit Premium / compatible device | Not evidenced | Not evidenced | Partial | Partial | Yes | Not evidenced | Partial |
+| Garmin Connect+ with compatible device; availability varies | Yes | Partial | Partial (Active Intelligence) | Yes (device Daily Suggested Workouts) | Yes | Not evidenced | Partial |
+| Oura Advisor / Meals; eligible ring/member and supported language | Yes (meal swaps/suggestions) | Not evidenced | Yes | Not evidenced | Yes | Not evidenced | Partial |
+| Ultrahuman Ring ecosystem | Partial (nutrition behavior cues; no complete recipe recommender evidenced) | Not evidenced | Partial | Partial (partner workout guidance varies) | Yes | Not evidenced | Partial |
+| ChatGPT Health, eligible US accounts; connected data optional | Partial (prompted food ideas) | Not evidenced | Yes | Partial (prompt response only; no formal plan generation established) | Partial (if user connects compatible data) | Not evidenced | Partial |
+
+R7 remains **Partial** for every reviewed product: public materials show important overlaps, but the reviewed claims did not establish the complete same-day combination of intake, remaining targets, recent training, self-reported physical condition, explainable rationale, and uncertainty handling. This is a statement about evidence reviewed, not proof the feature does not exist or work in the actual product.
+
+## Comparison of signals, horizon, outputs, disclosed method, and limits
+
+This table records the evidence needed to interpret the codes. “Not stated” means the reviewed source did not state it; it is not evidence of absence. Several companies disclose user-facing signals while not disclosing model type or evaluation.
+
+| Product | Inputs explicitly described | Time horizon | Output described | Personalization method disclosed | Explanation / uncertainty | Wearable dependence | Human-coach dependence | Evidence source(s) |
+|---|---|---|---|---|---|---|---|---|
+| Healthify | Goals, cuisine, preferences, allergies, likes/dislikes; food/workout records | Day/plans/reports | Food and workout guidance, plans, AI chat | Inputs named; model/evaluation not stated | Uncertainty/error data not stated | No for core; compatible integrations may vary | Optional paid human coaching | [India](https://www.healthifyme.com/in/), [Smart](https://www.healthifyme.com/healthify_smart/), [app](https://www.healthifyme.com/app/) |
+| FITTR | Coach plan, goals, logs, prompts, typed/estimated food; sore-muscle prompt | Same-day question + ongoing coach plan | Food logging, meal/pre-workout prompts, exercise swaps, plan follow-up | AI tool workflow and limits described; technical model not stated | Advises checking foods/portions, flags rough photo estimates and constraints needing repetition | No for AI example | Yes for plan authorship/coaching model | [Coaching](https://getfit.fittr.com/fittr-coaching/), [One AI](https://usa.fittr.com/one-ai-tool) |
+| GOQii | Goals, food/water/activity/sleep, wearable data and user communication | Ongoing coach plan/check-in | Meal plans, exercise plans, coach responses; AI input tracking advertised | Human coach is explicit; NutriGenius technical method not stated | Human contact available; uncertainty specifics not stated | Optional/included wearable in some bundles | Yes in coaching service | [GOQii coach](https://coach.goqii.com/us-en/home), [India plans](https://consult.goqii.com/) |
+| fatsecret | Goal/profile, foods, weight; Smart Scan/Assistant; optional synced device data | Daily diary/reports; meal plan | Tracking, dietitian-designed meal plans, Smart Assistant/scan | Inputs and tiered features described; model not stated | Nutrient/source limitations not described on reviewed pages | No for core; integrations optional | Clinic/coach tier separate | [App](https://www.fatsecret.com/app), [Premium](https://www.fatsecret.com/premium), [help](https://www.fatsecret.com/fatsecret-app-help) |
+| Samsung Health | Food/meal logging, activity/sleep and device data; 2026 Diet Score assessment | Daily score, weekly activity/program | Meal insights, tailored nutrition curriculum, Running Coach, Sleep Coaching | Diet Score model and data dimensions described at high level; details not stated | General wellness; uncertainty/accuracy performance not stated | Some guidance requires Galaxy device; food basic tracker varies | No human coach in reviewed claim | [Trackers](https://www.samsung.com/us/support/answer/ANS10001351/), [2026 US update](https://news.samsung.com/us/samsung-health-sleep-coaching-easier-tailors-weekly-guidance/) |
+| Lose It! | Goal/body data, food diary, photo/voice/barcode, macro goals, activity integrations | Daily targets and progress | Calorie/macro tracking, meal targets, meal plan features | Goal-based plan described; model not stated | No confidence/error description in reviewed help | Optional integrations | Not evidenced | [official support](https://loseit.zendesk.com/hc/en-us/p/tutorial), [US App Store](https://apps.apple.com/us/app/lose-it-calorie-counter/id297368629) |
+| Calorie Mama | Photo food recognition, selected match and serving, goal/preferences | Meal/day | Calories/macros diary, meal plans, recipe/workout content | Recognition API/app workflow disclosed, model details not stated | Confirm match and serving; photo API says confidence score is not a percentage; no accuracy evaluation in reviewed pages | No | Not evidenced | [App](https://caloriemama.ai/app), [Food AI](https://www.caloriemama.ai/), [features](https://api.caloriemama.ai/apps/calorie-mama/features) |
+| MyPlate K-UBE | User-entered profile/goals, photos/barcodes/text, weight and activity logs | Meal/day and trends | Ingredient-level food estimate, targets, suggestions | Product claim, technical method not stated | Store listing says edits are possible; independently validated accuracy not found | No | No | [K-UBE](https://k-ube.com/apps/myplate), [US App Store](https://apps.apple.com/us/app/myplate-calorie-deficit-app/id6744751535) |
+| Garmin Connect+ | Profile/activity level, average active calories, meal log, goals, watch activity/sleep/training history | Daily nutrition + daily workouts; reports over time | Personalized targets, AI insights, daily suggested workouts | Inputs, rule/algorithm claims described; AI model/evaluation not stated | General wellness disclaimer; error/uncertainty handling not stated | Yes for some signals and compatible-device features; paid Connect+ required for nutrition | No | [nutrition](https://www.garmin.com/en-US/newsroom/press-release/sports-fitness/stay-on-top-of-nutrition-goals-in-garmin-connect/), [support](https://support.garmin.com/en-GB/?faq=yve3hAUsxU1IEzbzo91Gt6), [DSW](https://support.garmin.com/en-GB/?faq=oYknGZ910l1pfBNzkDHX6A) |
+| Oura | Ring sleep/readiness data, meal text/photo/time, up to three contextual answers | Same-day meal timing; plans up to 7 days | Meal nutrition breakdown/suggestions and wellness habit plan | Uses Oura data, ring-built models, and answers; plan logic details limited | Explicitly says AI can make mistakes; no diet/macro or set/rep workout plans | Yes for readiness; meal log can be entered by phone | No | [Meals](https://support.ouraring.com/hc/en-us/articles/40264659421843-Meals), [Advisor plans](https://ouraring.com/blog/personalized-plans-with-oura-advisor/) |
+| Ultrahuman | Sleep, RHR, HRV, skin temperature, stress rhythm, movement; baseline | Dynamic score through day; behavior suggestions | Readiness/recovery score and general health actions | Score contributors/baseline comparison described; model/evaluation not stated | Explainers name key contributor; cautions score is not an instruction/diagnosis | Yes for ring; other ecosystem devices optional | No | [Recovery score](https://www.ultrahuman.com/science/explainers/recovery-score/), [how it works](https://www.ultrahuman.com/global/how-it-works/) |
+| ChatGPT Health | Prompt and optionally connected Apple Health/Health Connect/provider data; app-specific metrics may not transfer | User-prompted, trends across connected history | Conversational synthesis and wellness information; does not write back to connected records | Model is general conversational assistant; connected data use permissioned; no exercise/meal recommender objective stated | Health is support, not diagnosis/treatment; information only from what data source shares | Optional; account/platform/region limited | No | [Health overview](https://help.openai.com/en/articles/20001036-what-is-chatgpt-health), [connections](https://help.openai.com/en/articles/20001036-health-in-chatgpt) |
+
+The documentation above is current-page evidence accessed 2026-11-20. Geographic availability, subscriptions, device compatibility, product names and releases can change; live app/store verification remains outstanding. Prices and claims must be read in the local market and plan context described in `COMPETITOR_ANALYSIS.md`.
+
+## Source/evidence rules
+
+- Primary product sources confirm only what the vendor currently says it offers.
+- A capability is not evidence of user awareness, use, successful task completion, accuracy, safety or recurring unmet need.
+- “Not evidenced” records a review boundary, not product absence.
+- User reviews, downloads and ratings are not used to claim demand or fit.
+- Detailed source URLs for remaining products and historical study evidence are listed in `COMPETITOR_ANALYSIS.md`, `MARKET_LANDSCAPE.md`, and `UX_BENCHMARK.md`.

@@ -29,6 +29,6 @@ Two primary intelligence domains are approved: (1) nutrition recommendations usi
 ## Decision boundaries
 
 - Dataset choice is open. Food.com is a candidate asset, not a mandatory foundation; preserve its existing research/artifacts until assessed. Do not fabricate training data or metrics.
-- Supabase is the preferred authentication/database/persistence candidate, pending comparison with relevant alternatives and final owner approval.
-- The existing React/Vite frontend is assessment evidence only. Extend/refactor/rebuild recommendation and final selection are reserved for G6.
+- G6 owner-approved architecture uses Supabase PostgreSQL/Auth/RLS as the central data platform, Supabase Storage only for permitted assets when needed, and FastAPI for authoritative nutrition calculations and recommendations. Project provisioning, region/terms and production use remain gated; no second application data store is planned without an approved justification.
+- The existing React/Vite frontend was assessment evidence for G6. G6 approved a focused refactor with incremental TypeScript for new/refactored modules; preserve current functionality. Implementation remains milestone-gated.
 - Public deployment and real-user data collection are not approved.

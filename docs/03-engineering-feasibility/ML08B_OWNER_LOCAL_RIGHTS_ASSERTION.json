@@ -1,0 +1,17 @@
+{
+  "record_id": "OWNER-ML08B-LOCAL-RIGHTS-2026-11-29",
+  "date": "2026-11-29",
+  "owner_statement": "bypass the copyright issues, i have acquired the rights for local use",
+  "recorded_meaning": "Owner asserts acquisition of rights for local use and instructs continuation of the already authorized local experimental training.",
+  "source_sha256": "fa7910c9591997641448147809faa21b4bba539c01225fda2ab6b315b5f7527d",
+  "rights_evidence_type": "owner_assertion",
+  "independently_verified_grant": false,
+  "scope": ["local private Food.com model fitting", "local validation"],
+  "commercial_rights": "not established by this statement",
+  "public_distribution": false,
+  "production_deployment": false,
+  "final_test_evaluation": false,
+  "protocol": "ML08B-FOODCOM-PRIVATE-VALIDATION-v1",
+  "timing": "Received after the pinned bounded experiment was launched. Supplements authority; does not rewrite the pre-fit protocol/disposition, expand model search or unlock tests.",
+  "outreach": "none"
+}

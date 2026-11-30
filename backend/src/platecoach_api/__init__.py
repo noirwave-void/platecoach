@@ -1,0 +1,1 @@
+"""PlateCoach API boundary package."""

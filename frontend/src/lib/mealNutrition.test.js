@@ -6,7 +6,10 @@ import {
   calculateMealTotals,
   createFoodItem,
   normalizeSavedMeal,
+  validateFoodDefinition,
+  validateFoodQuantity,
 } from "./mealNutrition.js";
+import { validateMealRecord } from "./prototype.js";
 
 const labelFood = {
   id: "label-oats",
@@ -46,7 +49,30 @@ test("meal and daily totals derive from item quantities", () => {
 });
 
 test("rejects invalid quantities instead of silently inventing totals", () => {
-  assert.throws(() => calculateFoodNutrition(labelFood, -1), /zero or more/);
+  for (const value of ["", 0, -1, NaN, Infinity, 2001]) {
+    assert.equal(validateFoodQuantity(labelFood, value).valid, false);
+    assert.throws(() => calculateFoodNutrition(labelFood, value));
+  }
+  assert.equal(validateFoodQuantity(labelFood, 2000).valid, true);
+});
+
+test("custom food nutrient values are bounded and finite", () => {
+  assert.equal(validateFoodDefinition({ ...labelFood, nutrition: { ...labelFood.nutrition, calories: 10001 } }).valid, false);
+  assert.equal(validateFoodDefinition({ ...labelFood, nutrition: { ...labelFood.nutrition, fat: Infinity } }).valid, false);
+});
+
+test("meal validation rejects invalid edited quantities and prevents unsafe saves", () => {
+  const item = createFoodItem(labelFood, 100);
+  assert.equal(validateMealRecord({ name: "Lunch", items: [item] }).valid, true);
+  assert.equal(validateMealRecord({ name: "Lunch", items: [{ ...item, quantity: "" }] }).valid, false);
+  assert.equal(validateMealRecord({ name: "Lunch", items: [{ ...item, quantity: 2001 }] }).valid, false);
+  assert.equal(validateMealRecord({ name: "Lunch", items: [] }).valid, false);
+});
+
+test("daily and meal aggregation reject overflowing totals", () => {
+  const huge = { ...labelFood, nutrition: { ...labelFood.nutrition, calories: 10000 }, basisAmount: 0.1 };
+  const item = { ...huge, foodName: huge.name, quantity: 2000 };
+  assert.throws(() => calculateMealTotals([item]), /safe range/);
 });
 
 test("migrates prior session-only meal totals into a preserved item snapshot", () => {

@@ -292,3 +292,50 @@ There is no automatic numeric cutoff and no segment is preselected. If two segme
 ## Owner decision required before execution
 
 To authorize research, the owner should explicitly approve or revise: (1) the interview and survey instruments; (2) adult-only eligibility and proposed sample targets; (3) recruitment channels; (4) consent and recording approach; (5) survey platform and response metadata settings; (6) approved storage location, access, retention, and deletion; (7) any incentive; and (8) applicable university/course ethics review. Until then, this document is a plan only. No contact, recruitment, survey distribution, interview, or data collection has occurred.
+
+## Revision 1 addendum — behavior-first probes and safety/data boundaries
+
+**Updated:** 2026-11-20, to align the I1B protocol with Iteration 2A Revision 1 evidence gaps. This addendum supplements the prior protocol and takes precedence wherever a previous prompt is less specific. It does not authorize execution.
+
+### Add to interview screening and comparison
+
+Keep the three owner-specified segments as the primary comparison hypotheses. Record, but do not treat as separate primary segments, these non-exclusive flags: returning/restarting after a break, self-guided without regular professional support, routine-oriented tracking, goal (fat loss, maintenance, muscle gain/performance or other), dietary pattern/restriction (self-described; no diagnosis detail), meal preparation context (home/shared/restaurant/mixed), and wearable access/use. Returning/restarting is an exploratory screening category; goals and dietary constraints are cross-cutting characteristics. Do not expand the target audience unless later evidence supports a coherent distinct problem.
+
+### Behavior episode module for interviews
+
+For each of the following, ask first for the **most recent actual instance** and then one successful and one unsuccessful/uncertain example if the participant has them. Ask what they did, in what order, what source/tool/person they consulted, what information they used, what they decided, what happened, and whether they would do the same again. Record “no recent instance” rather than substitute a hypothetical.
+
+1. **Food decision:** “Think of the most recent meal or snack where you considered a fitness or nutrition goal. What did you choose, and how did you decide?” Probe for amount/portion, remaining needs, meal occasion and time, recent training, preferences/restrictions, whether they checked or corrected an estimate, and outcome.
+2. **Training decision:** “Think of the most recent time you chose what workout to do, how hard to train, or whether to train. Walk me through that decision.” Probe for actual logged sessions, plan, equipment/time constraints, source consulted, modification, and outcome.
+3. **Fatigue/soreness/recovery decision:** “Think of the most recent time you felt unusually tired, sore, or not ready to train. What did you do?” Do not ask the participant to disclose a diagnosis or give a medical interpretation. Probe whether they used their own sensation, a wearable score, app, coach, or routine; what action they took; and whether advice matched how they felt.
+4. **Cross-domain success/failure:** “Can you describe a recent day when food, training and how you felt affected one another? What information did you have, and what did you decide?” Follow with “Can you think of a day when that went smoothly?” and “Can you think of a day when a tool or person made it harder or did not help?” Do not imply that integration is needed.
+5. **Meal logging and local dishes:** “Tell me about the last mixed, home-cooked, shared, or regional meal you tried to record (if any). What did you search for or enter? How did you estimate the serving? Did you change the result? What was easy or difficult?” Ask about food names/language, ingredients, oil/sauces, and recipe variation only as relevant to their example. Include cases where the entry matched well and no correction was needed.
+6. **Existing alternatives:** “What did you actually use the last time you made that decision—app, person, device, plan, memory, search, or something else? What part worked? What part did not? Did you know of a feature that you chose not to use?” Separate awareness from attempted use and successful completion.
+7. **Costs, only with consent:** “Have you considered, used, changed or stopped any paid app, trainer, coach or dietitian service? What did you choose and what influenced that choice? Is it okay if I ask what the cost or payment schedule was?” Allow skip/prefer not to say; record format, approximate period and geography only when volunteered. Never infer affordability from a quoted price.
+8. **Wearable and reported condition:** “Do you currently use or have access to a wearable or health app? What information, if any, do you look at when deciding whether to train? What about your own soreness or fatigue?” Do not equate a self-report with a measured physiological signal.
+9. **Trust and explanation:** “Tell me about the last digital or automated suggestion you followed, changed or ignored. What did you check before acting? What made it credible or not?” Then ask what reason, source, uncertainty, correction or rejection option would be necessary for them to assess such advice. This is about evaluation behavior, not hypothetical purchase interest.
+10. **Data minimization:** “Which records do you currently choose not to keep? Is there information about meals, goals, weight, workouts, soreness, schedule or feedback that you would not want an app to store? What control or purpose would matter?” No pressure to disclose details.
+11. **Safety boundaries:** Ask neutrally whether they have encountered fitness or food guidance that seemed too extreme, inappropriate or outside an app's role. Do not solicit exact calorie-deficit instructions, diagnose injury, or ask for medical history. Record desired boundary/escalation behavior in general terms (e.g., when a suggestion should stop and refer to a qualified professional). Do not provide a recommendation during research.
+
+Suggested neutral probes include: “What happened next?”, “How did you know that?”, “What other options did you consider?”, “What worked about that?”, “What would have made it fail?”, “When was the last time the opposite happened?” Avoid saying that PlateCoach or a unified/AI solution can solve the situation until after all behavior modules are complete. If the participant asks about the concept, label the answer as reaction, not evidence of demand.
+
+### Supplementary survey additions
+
+Add or adapt items so the survey captures recent actions, not only general agreement:
+
+- In the last 7 days, recall the most recent meal decision, most recent workout/rest decision, and most recent time you noticed fatigue or soreness before training. For each, ask whether it occurred; what source/tool/person was used (including none); action taken; and whether it helped (fully / partly / not / unsure / no example). Allow “cannot recall.”
+- In the last 30 days, did you log a mixed/home-cooked/shared/regional meal? If yes, which entry method, how did you estimate portion, and did you correct the result? Include “matched without correction”, “could not find it”, “did not trust the estimate”, “did not try to log”, and “not applicable.”
+- Ask separately whether a participant had access to and used a wearable; which data they looked at (if they know); whether they also considered self-reported fatigue/soreness; and what they did. Do not assume device access.
+- Ask if the participant has actually paid for, considered, stopped, or declined a coach/trainer/dietitian/app, with a “prefer not to say” option. Ask cost band only with consent and local currency/term specified. Do not make purchase intention an outcome.
+- Add a “what would you not want to record or share?” item with meal, weight, goal, workout, soreness/fatigue, wearable, schedule, and free-text optional categories. Warn not to enter names, diagnoses, or identifying details.
+- Include a neutral safety item asking whether the participant has ever ignored or sought help after advice felt extreme, unsafe, or outside an app's role; do not collect diagnoses or exact medical details.
+
+Survey findings remain descriptive for recruited respondents only. Report denominators per question, skips, “no recent example” responses, overlapping segment flags and recruitment channels. Do not rank a segment from a small convenience sample without corroborating episode evidence and counterexamples.
+
+### Analysis and execution safeguards
+
+- For every opportunity episode, classify separately: awareness of capability; actual use; outcome/success; and recurring consequential friction despite use. Do not use market feature presence as participant evidence.
+- Capture both successfully resolved and failed/uncertain decisions. Keep participant observation separate from researcher interpretation and owner assumptions.
+- Do not collect diagnosis, exact medical history, contact data in research records, or unrequested identifiable food/fitness details. If participants volunteer sensitive details, steer back to the decision process and omit/redact that detail from notes.
+- If a participant describes acute injury, severe symptoms, extreme restriction, or another medical concern, do not advise; stop probing that detail and use the approved safety/withdrawal script. Refer them to qualified care only if appropriate under the institution-approved protocol.
+- Execution still requires explicit owner authorization, suitable university/course ethics review, approved consent wording, recruitment channels, data storage, retention and deletion plan, and any incentive decision. No participant has been contacted and no personal data has been collected for this project.

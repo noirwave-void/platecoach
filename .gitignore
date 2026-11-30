@@ -1,4 +1,27 @@
 data/raw/*.csv
+# USDA raw archives and generated catalogues stay local; reports/code live elsewhere.
+/data/
+backend/.venv/
 frontend/node_modules/
 frontend/dist/
 data/raw/*.csv
+
+# Python backend development/test artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Local credentials and deployment checkouts must never enter publication.
+**/.env.local
+/.vercel-deploy-worktree/
+**/.vercel/
+/docs/*.rar
+/status
+/tatus
