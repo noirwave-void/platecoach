@@ -102,7 +102,7 @@ export function SetupFlow({ step, draft, onChange, onStep, onFinish, onSkip, onC
       <div className="setup-progress"><span style={{ width: `${step * 33.333}%` }}/></div>
       <p className="setup-step">{step === 1 ? "A little about you" : step === 2 ? "Your usual movement" : "Choose your direction"}</p>
       {step === 1 && <>
-        <h2>{editing ? "Update your details" : "Let’s make it yours."}</h2><p className="setup-description">{personal ? "Start with your own details. This fresh draft contains no demo data." : PRESENTATION ? "Use a synthetic profile for this isolated local presentation." : "Your profile stays in this browser for the prototype."}</p>
+        <h2>{editing ? "Update your details" : "Let’s make it yours."}</h2><p className="setup-description">{personal ? "Start with your own details. No sample data is imported." : PRESENTATION ? "Use a synthetic profile for this isolated local presentation." : "Your profile stays in this browser for the prototype."}</p>
         <div className="form-grid">
           <label className="field field--full"><span>What should we call you?</span><input autoComplete="name" maxLength={48} onChange={e=>onChange("name",e.target.value)} placeholder="Your name (optional)" value={draft.name??""}/></label>
           <label className="field"><span>Age</span><span className="input-unit"><input inputMode="numeric" min="18" max="110" onChange={e=>onChange("age",e.target.value)} required type="number" value={draft.age}/><b>years</b></span></label>
@@ -126,7 +126,7 @@ export function SetupFlow({ step, draft, onChange, onStep, onFinish, onSkip, onC
         {step>1?<button className="button button--quiet" onClick={()=>onStep(step-1)} type="button"><Icon name="back"/> Back</button>:editing?<button className="button button--quiet" onClick={onCancel} type="button">Cancel</button>:<span/>}
         {step<3?<button className="button button--primary" onClick={()=>onStep(step+1)} type="button">Continue <Icon name="arrow"/></button>:<div className="setup-final-actions"><button className="button button--text" onClick={onSkip} type="button">Continue without target</button><button className="button button--primary" onClick={onFinish} type="button">Calculate my target <Icon name="arrow"/></button></div>}
       </div>
-      <p className="setup-footnote">{personal ? "Your fresh onboarding draft stays in this page. It is never sent to the demo session." : PRESENTATION ? "Synthetic session saved in the local demonstration database. Calorie estimates use Mifflin-St Jeor and an activity multiplier, with goal adjustments." : "Prototype data is stored only in this browser. Nutrition estimates and demo food values are not professionally validated."}</p>
+      <p className="setup-footnote">{personal ? "Your profile is saved to your isolated account space in temporary server storage. Data may reset after a server restart." : PRESENTATION ? "Synthetic session saved in the local demonstration database. Calorie estimates use Mifflin-St Jeor and an activity multiplier, with goal adjustments." : "Prototype data is stored only in this browser. Nutrition estimates and demo food values are not professionally validated."}</p>
     </section>
   </main>;
 }

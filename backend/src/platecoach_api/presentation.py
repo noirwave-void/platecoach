@@ -85,7 +85,7 @@ def load_foods(path=None):
     return foods,len(rows)
 
 
-def create_demo_app(database=None, *, repository=None, catalogue_data=None, hosted_guard=None):
+def create_demo_app(database=None, *, repository=None, catalogue_data=None, hosted_guard=None,personal_context=lambda:False):
     if os.environ.get('PLATECOACH_DEMO')!='1':
         raise RuntimeError('Presentation app requires explicit PLATECOACH_DEMO=1; hosted app is separate.')
     store=repository or DemoStore(database or ROOT/'data/presentation/demo.sqlite3')
@@ -124,6 +124,7 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
         return candidates,{'targets':target_values,'consumed':totals,'required_dietary_tags':[pattern]}
     service=PreferenceService(provider,store,mode='experimental_beta',
         grants={SUBJECT:Grant('owner-authorized-synthetic-presentation',True)})
+    personal_service=PreferenceService(provider,store,mode='disabled',grants={})
     if hosted_guard is None:
         with store.transaction(SUBJECT):
             if not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
@@ -202,10 +203,12 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
     @app.post('/demo/coach',dependencies=[Depends(local_only)])
     def coach(body:CoachRequest):
         from datetime import datetime,timezone
+        personal=personal_context()
+        if personal:body.personalize=False
         request=SimpleNamespace(local_date=body.local_date,occasion=body.occasion,time_zone='UTC',dietary_preferences=[],
                                 portion_preference=None,portion_scale=body.portion_scale,collect_preference=body.personalize)
         with store.transaction(SUBJECT):
-            if not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
+            if not personal and not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
             pattern=normalize_pattern((store.read('session') or {}).get('dietaryPattern'))
             if body.dietary_pattern is not None and body.dietary_pattern!=pattern:
                 raise HTTPException(409,{'code':'diet_changed','message':'Your dietary preference changed. Load current eligible meals.'})
@@ -215,7 +218,7 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
             if valid:valid=(datetime.now(timezone.utc)-datetime.fromisoformat(current['presented_at'])).total_seconds()<600
             if valid:valid=question_still_eligible(current)
             request.collect_preference=body.personalize and len(saved['completed'])<3 and not valid
-            result=service.recommend(SUBJECT,request)
+            result=(personal_service if personal else service).recommend(SUBJECT,request)
             result['dietary_pattern']=pattern
             if body.personalize and len(saved['completed'])<3:
                 if valid:result['presentation']=current
@@ -228,7 +231,7 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
             result['session']=progress_summary(saved)
             result['learning']={'version':state.version,'choices':model.get('directional_support',0),
                 'converged':model.get('converged'),'weight_norm':sum(w*w for w in (weights or []))**.5,
-                'gradient_max':model.get('gradient_max'),'synthetic_only':True}
+                'gradient_max':model.get('gradient_max'),'synthetic_only':not personal,'collection_enabled':not personal}
             if weights:
                 import numpy as np
                 for row in result['recommendations']:

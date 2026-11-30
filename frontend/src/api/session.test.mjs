@@ -1,7 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sessionProvider } from "./session.ts";
+import { sessionProvider,authError } from "./session.ts";
+import {oauthCallbackError} from '../lib/accountOnboarding.js';
 import { preferenceClient } from "./preferences.ts";
+
+test('Google uses PKCE-compatible exact personal callback and minimum identity scopes',async()=>{
+ let payload;const provider=sessionProvider({signInWithOAuth:async value=>{payload=value;return {error:null};}});
+ await provider.signInWithGoogle('https://platecoach-43c2.vercel.app/?journey=personal');
+ assert.deepEqual(payload,{provider:'google',options:{redirectTo:'https://platecoach-43c2.vercel.app/?journey=personal',scopes:'openid email profile'}});
+ for(const url of ['javascript:alert(1)','https://a.example/?next=https://other.example','https://u:p@a.example/?journey=personal','http://a.example/?journey=personal'])await assert.rejects(provider.signInWithGoogle(url));
+});
+test('unconfigured Google gives actionable error without redirecting',async()=>{
+ let called=false;const provider=sessionProvider({signInWithOAuth:async()=>{called=true;}},{googleEnabled:false});
+ await assert.rejects(provider.signInWithGoogle('https://platecoach-43c2.vercel.app/?journey=personal'),/awaiting owner configuration/);assert.equal(called,false);
+});
+test('Auth errors are specific and raw server/callback text is never displayed',()=>{
+ assert.match(authError({code:'email_not_confirmed'}),/Confirm your email/);
+ assert.match(authError({code:'user_already_exists'}),/already exists/);
+ assert.match(authError({code:'over_email_send_rate_limit'}),/email service limit/);
+ assert.match(authError({code:'invalid_credentials'}),/incorrect/);
+ assert.equal(oauthCallbackError('https://app.example/?error=access_denied&error_description=secret-token'),'Google sign-in was cancelled or access was denied. Try again or use email.');
+ assert.ok(!oauthCallbackError('https://app.example/#error=unknown&error_description=secret-token').includes('secret-token'));
+});
+test('sign-out is local to this browser and surfaces failure',async()=>{
+ let options;const provider=sessionProvider({signOut:async value=>{options=value;return {error:null};}});
+ await provider.signOut();assert.deepEqual(options,{scope:'local'});
+ await assert.rejects(sessionProvider({signOut:async()=>({error:new Error('private details')})}).signOut(),/could not be completed/);
+});
 
 test('account creation sends only explicit account credentials and redirect, never demo data',async()=>{
  let submitted;const provider=sessionProvider({signUp:async payload=>{submitted=payload;return {data:{session:null},error:null};}});

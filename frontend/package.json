@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/api/demoSession.test.mjs src/lib/dietary.test.js src/lib/foodSearch.test.js src/lib/coachPlans.test.js src/lib/mealNutrition.test.js src/lib/prototype.test.js src/api/http.test.mjs src/api/preferences.test.mjs src/api/session.test.mjs",
+    "test": "node --experimental-strip-types --test src/api/backendTransport.test.mjs src/api/demoSession.test.mjs src/lib/dietary.test.js src/lib/foodSearch.test.js src/lib/coachPlans.test.js src/lib/mealNutrition.test.js src/lib/prototype.test.js src/api/http.test.mjs src/api/preferences.test.mjs src/api/session.test.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

@@ -2,23 +2,29 @@ import { calculateDailyTargets } from "../lib/calculator.js";
 import { createFoodItem } from "../lib/mealNutrition.js";
 import { localDateKey } from "../lib/prototype.js";
 import { demoSessionToken, demoApiOrigin } from './demoSession.js';
+import {createBackendTransport,createAccountRequest} from './backendTransport.js';
 
 export const PRESENTATION = import.meta.env.VITE_PRESENTATION_MODE === "1";
 const API_ORIGIN=demoApiOrigin(import.meta.env.VITE_DEMO_API_ORIGIN||'');
+const backend=createBackendTransport(API_ORIGIN);
+export const warmBackend=backend.warm;
 export const HOSTED_PRESENTATION=Boolean(API_ORIGIN);
 export const DEMO_STORAGE_LABEL=HOSTED_PRESENTATION?'Saved · temporary demo':'Saved to local database';
+export function accountRequest(provider,userId){
+  return createAccountRequest(demoRequest,provider,userId);
+}
 export async function demoRequest(path, options = {}) {
   let response;
   try {
-    response = await fetch(`${API_ORIGIN||'/api'}/demo/${path}`, {
-      signal: AbortSignal.timeout(HOSTED_PRESENTATION?90000:30000), ...options, headers: { "Content-Type": "application/json", "X-PlateCoach-Demo": "synthetic-presentation", ...(HOSTED_PRESENTATION?{'X-PlateCoach-Session':demoSessionToken()}:{}), ...options.headers },
+    response = await backend.send(`${API_ORIGIN||'/api'}/demo/${path}`, {
+      ...options, headers: { "Content-Type": "application/json", "X-PlateCoach-Demo": "synthetic-presentation", ...(HOSTED_PRESENTATION&&options.headers?.['X-PlateCoach-Demo']!=='personal-temporary'?{'X-PlateCoach-Session':demoSessionToken()}:{}), ...options.headers },
     });
   } catch {
     throw new Error(HOSTED_PRESENTATION?'The free demonstration backend is waking up or did not respond. Wait a moment, then retry; demo data may reset after a server restart.':"The local backend did not respond. Keep the presentation terminal open, wait for its ready message, then try again.");
   }
   if (!response.ok) {
     let detail;try{detail=(await response.json()).detail;}catch{/* proxy failures may not be JSON */}
-    const error=new Error(response.status===409 ? (detail?.message || "That question changed. Load the current question to continue.") : "The demonstration backend could not save this request. Your answer has been kept; try again.");
+    const error=new Error(response.status===401?'Your account or demo session ended. Sign in again, or reopen the sample week.':response.status===409 ? (detail?.message || "That question changed. Load the current question to continue.") : response.status>=500?'The server is temporarily unavailable. Your current page has been kept; retry shortly.':"The request could not be saved. Review your entries and try again.");
     error.status=response.status;error.code=detail?.code;throw error;
   }
   return response.json();

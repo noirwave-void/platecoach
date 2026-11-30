@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { createBrowserSession } from "../api/session.ts";
+import GoogleSignInButton from './GoogleSignInButton.jsx';
+import {oauthCallbackError} from '../lib/accountOnboarding.js';
 
-const provider = createBrowserSession(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+export const initialAuthCallbackError=oauthCallbackError(location.href);
+const provider = createBrowserSession(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,import.meta.env.VITE_SUPABASE_GOOGLE_ENABLED==='1');
 export {provider as accountProvider};
 
 export default function AccountSession({ children }) {
@@ -26,13 +29,14 @@ export default function AccountSession({ children }) {
   if (!provider) return <section className="preference-panel"><h2>Food preferences</h2><p>Account configuration is required. Your usual recommendations are available below.</p></section>;
   if (!ready) return <p role="status">Restoring your account session…</p>;
   if (!session) return <section className="preference-panel"><h2>Sign in for food preferences</h2>
+    <GoogleSignInButton provider={provider} onError={setError} disabled={busy}/><div className="auth-divider">or use email</div>
     <form onSubmit={async event => {
       event.preventDefault();
       const form = event.currentTarget;
       const data = new FormData(form);
       setBusy(true); setError("");
       try { await provider.signIn(String(data.get("email")), String(data.get("password"))); }
-      catch { setError("Sign-in failed. Check your details and try again."); }
+      catch (error) { setError(error.message); }
       finally { form.reset(); setBusy(false); }
     }}>
       <label>Email<input type="email" name="email" required autoComplete="username" /></label>
