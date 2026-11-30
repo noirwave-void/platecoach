@@ -30,16 +30,16 @@ export default function PersonalJourney({children}){
   if(!ready)return <div className="personal-entry"><p role="status">Restoring your account…</p></div>;
   if(session)return <>{error&&<p className="demo-error" role="alert">{error}</p>}{children({userId,request,signOut,signingOut:busy})}</>;
   return <div className="prototype-app personal-entry"><main className="personal-entry-card"><a href="/?journey=welcome" className="journey-back">← Welcome & sample week</a><BrandMark/><p className="eyebrow">YOUR OWN JOURNEY</p><h1>{register?'Create your account.':'Welcome back.'}</h1><p>{register?'A fresh start with your own goals. Sample meals, workouts and learned preferences stay in the demo.':'Sign in to return to your own dashboard.'}</p>
-    <GoogleSignInButton provider={accountProvider} onError={setError} disabled={busy}/><div className="auth-divider">or continue with email</div>
+    <GoogleSignInButton provider={accountProvider} onError={setError} disabled={busy} onBusyChange={setBusy}/><div className="auth-divider">or continue with email</div>
     <form onSubmit={async event=>{
-      event.preventDefault();if(locked.current)return;locked.current=true;setBusy(true);setError('');setNotice('');
+      event.preventDefault();if(locked.current||busy)return;locked.current=true;setBusy(true);setError('');setNotice('');
       const form=event.currentTarget,values=new FormData(form);
       try{
         if(!accountProvider)throw new Error('Account sign-in is unavailable on this deployment. Please try again later.');
         const email=String(values.get('email')).trim(),password=String(values.get('password'));
         if(register){const result=await accountProvider.signUp(email,password,`${location.origin}/?journey=personal`);if(result.needsConfirmation)setNotice('Check your email to confirm your account, then return here to sign in.');}
         else await accountProvider.signIn(email,password);
-      }catch(error){setError(error.message);}finally{form.reset();locked.current=false;setBusy(false);}
+      }catch(error){setError(error.message);}finally{form.elements.namedItem('password').value='';locked.current=false;setBusy(false);}
     }}><label className="field"><span>Email</span><input name="email" type="email" required autoComplete="email"/></label><label className="field"><span>Password</span><input name="password" type="password" minLength={register?12:undefined} required autoComplete={register?'new-password':'current-password'}/></label>{register&&<p className="panel-note">Use at least 12 characters. Email confirmation may be required.</p>}<button className="button button--primary" disabled={busy}>{busy?'Please wait…':register?'Create account & continue':'Sign in'}</button></form>
     {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     <button className="text-action" disabled={busy} onClick={()=>{setRegister(!register);setError('');setNotice('');}}>{register?'Already have an account? Sign in':'New to PlateCoach? Create account'}</button>

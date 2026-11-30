@@ -5,7 +5,7 @@ import { PRESENTATION, HOSTED_PRESENTATION, DEMO_STORAGE_LABEL, demoRequest, sam
 import AccountSession,{accountProvider} from "./components/AccountSession.jsx";
 import {leaveDemo} from './api/demoSession.js';
 import DemoModeBanner from './components/DemoModeBanner.jsx';
-import {freshOnboarding} from "./lib/accountOnboarding.js";
+import {freshOnboarding,validateOnboardingDetails} from "./lib/accountOnboarding.js";
 import PersonalJourney from './components/PersonalJourney.jsx';
 import PreferencePanel from "./components/PreferencePanel.jsx";
 import MealEditor from "./components/MealEditor.jsx";
@@ -108,7 +108,7 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
     let targets = null;
     if (withTarget) {
       const activity = ACTIVITY_OPTIONS.find(item => item.id === draft.activityId);
-      try { targets = calculateDailyTargets({ ...draft.profile, activityFactor: activity?.factor, goal: draft.goalId }); }
+      try { validateOnboardingDetails(draft.profile);targets = calculateDailyTargets({ ...draft.profile, activityFactor: activity?.factor, goal: draft.goalId });if(targets.calorieTarget<=0)throw new Error('These details and goal produce a non-positive target. Review your measurements or continue without a calorie target.'); }
       catch (error) { setSetup(current => ({ ...current, error: error.message })); return; }
     }
     setSession(current => ({ ...current, profile: draft.profile, activityId: draft.activityId, goalId: draft.goalId, dietaryPattern:normalizeDietaryPattern(draft.dietaryPattern), targets, profileComplete: true }));
@@ -147,7 +147,7 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
   if (!session.profileComplete || setup) {
     const flow = setup || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
     const draft = { ...flow.draft.profile, ...flow.draft };
-    return <div className="prototype-app prototype-app--setup">{PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>Your account · temporary storage · may reset after restart</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}<SetupFlow personal={personal} step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => setSetup(current => ({ ...(current || flow), step, error: "" }))} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
+    return <div className="prototype-app prototype-app--setup">{PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>Your account · temporary storage · may reset after restart</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}<SetupFlow personal={personal} step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => {try{if(step>flow.step&&flow.step===1)validateOnboardingDetails(flow.draft.profile);setSetup(current => ({ ...(current || flow), step, error: "" }));}catch(error){setSetup(current=>({...current||flow,error:error.message}));}}} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
   }
 
   return <div className="prototype-app">

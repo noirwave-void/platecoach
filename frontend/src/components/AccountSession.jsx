@@ -29,15 +29,16 @@ export default function AccountSession({ children }) {
   if (!provider) return <section className="preference-panel"><h2>Food preferences</h2><p>Account configuration is required. Your usual recommendations are available below.</p></section>;
   if (!ready) return <p role="status">Restoring your account session…</p>;
   if (!session) return <section className="preference-panel"><h2>Sign in for food preferences</h2>
-    <GoogleSignInButton provider={provider} onError={setError} disabled={busy}/><div className="auth-divider">or use email</div>
+    <GoogleSignInButton provider={provider} onError={setError} disabled={busy} onBusyChange={setBusy}/><div className="auth-divider">or use email</div>
     <form onSubmit={async event => {
       event.preventDefault();
+      if(busy)return;
       const form = event.currentTarget;
       const data = new FormData(form);
       setBusy(true); setError("");
       try { await provider.signIn(String(data.get("email")), String(data.get("password"))); }
       catch (error) { setError(error.message); }
-      finally { form.reset(); setBusy(false); }
+      finally { form.elements.namedItem('password').value=''; setBusy(false); }
     }}>
       <label>Email<input type="email" name="email" required autoComplete="username" /></label>
       <label>Password<input type="password" name="password" required autoComplete="current-password" /></label>

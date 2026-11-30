@@ -1,5 +1,12 @@
 // Genuine onboarding starts from explicit empty fields, never from demo state.
 export function freshOnboarding(){return {profile:{name:'',age:'',sex:'',heightCm:'',weightKg:''},activityId:'',goalId:'',dietaryPattern:'non_vegetarian',targets:null};}
+export function validateOnboardingDetails(profile){
+  if(!['female','male'].includes(profile.sex))throw new Error('Select the sex used for your calorie estimate.');
+  for(const [key,min,max,label] of [['age',18,110,'Age'],['heightCm',100,250,'Height in cm'],['weightKg',25,350,'Weight in kg']]){
+    const value=Number(profile[key]);
+    if(!Number.isFinite(value)||value<min||value>max)throw new Error(`${label} must be between ${min} and ${max}.`);
+  }
+}
 export function oauthCallbackError(url){
   const parsed=new URL(url),hash=new URLSearchParams(parsed.hash.slice(1));
   const code=parsed.searchParams.get('error')||hash.get('error');

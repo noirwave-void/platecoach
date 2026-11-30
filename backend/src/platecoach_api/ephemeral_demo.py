@@ -66,7 +66,7 @@ def create_ephemeral_demo_app(*,identity_verifier=None):
     @app.get('/health/live')
     def health():return {'status':'ok','mode':'synthetic-temporary-demo','hosted_connected':False,'storage':'temporary','reset_on_restart':True,'account_auth':'supabase-verified','personal_ml_collection':False}
     app.add_middleware(TemporaryNamespaceMiddleware,verifier=identity_verifier or verified_account)
-    origins=[s.strip() for s in os.getenv('PLATECOACH_DEMO_ALLOWED_ORIGINS','https://platecoach-43c2.vercel.app').split(',') if s.strip()]
+    origins=[s.strip() for s in os.getenv('PLATECOACH_DEMO_ALLOWED_ORIGINS','https://platecoach.vercel.app').split(',') if s.strip()]
     if any(not re.fullmatch(r'https://[a-zA-Z0-9.-]+',s) for s in origins):raise RuntimeError('Explicit HTTPS frontend origins required')
     app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET','POST','PUT','DELETE'],allow_headers=['Content-Type','X-PlateCoach-Demo','X-PlateCoach-Session','Authorization'],allow_credentials=False)
     return app

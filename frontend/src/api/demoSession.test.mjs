@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {demoSessionToken,demoApiOrigin,leaveDemo} from './demoSession.js';
-import {freshOnboarding} from '../lib/accountOnboarding.js';
+import {freshOnboarding,validateOnboardingDetails} from '../lib/accountOnboarding.js';
 function storage(){const data=new Map();return {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};}
 test('isolated 256-bit demo capabilities persist across repeated calls and differ between browser stores',()=>{
   const a=storage(),b=storage(),token=demoSessionToken(a);
@@ -26,4 +26,10 @@ test('new personal onboarding has no inherited sample profile, goals, logs or le
  const next=freshOnboarding();assert.equal(next.profile.name,'');assert.equal(next.profile.age,'');assert.equal(next.profile.weightKg,'');
  assert.equal(next.goalId,'');assert.equal(next.activityId,'');assert.equal(next.targets,null);
  for(const key of ['meals','weights','workouts','coachFeedback','model','synthetic'])assert.equal(Object.hasOwn(next,key),false);
+});
+test('onboarding rejects missing measurements and out-of-range adult values before advancing',()=>{
+ assert.throws(()=>validateOnboardingDetails(freshOnboarding().profile),/Select the sex/);
+ const valid={sex:'female',age:'28',heightCm:'168',weightKg:'68'};
+ assert.doesNotThrow(()=>validateOnboardingDetails(valid));
+ for(const overrides of [{age:''},{age:17},{heightCm:0},{weightKg:'Infinity'},{sex:'unknown'}])assert.throws(()=>validateOnboardingDetails({...valid,...overrides}));
 });

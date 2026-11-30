@@ -65,8 +65,11 @@ def test_verified_accounts_are_disjoint_from_demo_and_each_other_and_disable_col
 
 def test_cors_allows_bearer_only_from_deployed_frontend(monkeypatch):
     monkeypatch.setenv('PLATECOACH_DEMO','1')
+    monkeypatch.setenv('PLATECOACH_DEMO_ALLOWED_ORIGINS','https://platecoach.vercel.app,https://platecoach-43c2.vercel.app')
     with TestClient(create_ephemeral_demo_app()) as client:
         headers={'Origin':'https://platecoach-43c2.vercel.app','Access-Control-Request-Method':'PUT','Access-Control-Request-Headers':'authorization,x-platecoach-demo,content-type'}
         response=client.options('/demo/session',headers=headers)
         assert response.status_code==200 and response.headers['access-control-allow-origin']==headers['Origin']
+        canonical=client.options('/demo/session',headers={**headers,'Origin':'https://platecoach.vercel.app'})
+        assert canonical.status_code==200 and canonical.headers['access-control-allow-origin']=='https://platecoach.vercel.app'
         assert client.options('/demo/session',headers={**headers,'Origin':'https://untrusted.example'}).status_code==400
