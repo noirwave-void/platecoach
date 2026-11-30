@@ -20,6 +20,11 @@ export function sessionProvider(auth: SupabaseClient["auth"]) {
       const { error } = await auth.signInWithPassword({ email, password });
       if (error) throw new Error("Sign-in failed. Check your details and try again.");
     },
+    async signUp(email: string,password: string,redirectTo: string) {
+      const {data,error}=await auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});
+      if(error)throw new Error('Account creation could not be completed. Check your details or try signing in.');
+      return {userId:data.session?.user.id??null,needsConfirmation:!data.session};
+    },
     async signOut() {
       const { error } = await auth.signOut({ scope: "local" });
       if (error) throw new Error("Sign-out could not be completed.");

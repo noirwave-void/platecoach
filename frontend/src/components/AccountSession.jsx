@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createBrowserSession } from "../api/session.ts";
 
 const provider = createBrowserSession(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+export {provider as accountProvider};
 
 export default function AccountSession({ children }) {
   const [session, setSession] = useState(null);

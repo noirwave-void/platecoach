@@ -1,5 +1,14 @@
 # PlateCoach Documentation Changelog
 
+## Sample-week navigation boundary — 2026-11-30
+
+Added a persistent understated demo banner and matching Profile actions. Exit demo returns immediately to the welcome screen even while the backend is waking. Start my own journey replaces the document with separate fresh account creation and onboarding; only synthetic capability/cache keys are removed, preserving genuine auth storage. New capability prevents later demo reentry from reusing the old learned model. Reused Supabase Auth provider; signup sends only explicit account credentials and redirect, never sample profile/logs/goals/preferences. Personal onboarding is an honest in-page unsaved draft; genuine persistent tracking remains unavailable on the temporary presentation backend. Corrected local dashboard URL to the project API URL and configured only public URL/publishable-key variables in Vercel Production. No migrations, ingestion, permissions or server changes. Local browser verified both banner exits and both Profile exits, blank onboarding fields, separate 1815-kcal calculated draft, and return to welcome. Frontend 52 tests passed; typecheck and production build passed. No actual account created or email-confirmation flow exercised. Next: verify new production deployment and responsive public transitions; genuine personal persistence remains a separate integration task. M0/R-45 and production gates remain open.
+
+
+## Public presentation LIVE — 2026-11-30
+
+Verified https://platecoach-43c2.vercel.app against https://platecoach-api.onrender.com (commit3f47d2a;Render deploy dep-dc6o4gvf3r2c73amp4ag;Vercel production DW465p1Jo29D9X8cdy1YhsXYv9Gw). Render free start command explicitly uses ephemeral_demo factory; publichealth confirmsstatusok,synthetic-temporary-demo,hosted_connectedfalse,reset_on_restarttrue. Vercel actualRenderURL/configsaved andproductionready. Livebrowser:sampleweekloaded13588complete USDAfoods;realSRLegacybanana118g105kcal saved,calories571->676,refreshretained676,verificationmealremoved571restored;goals2215->1715(macro129/171/57)->2215;vegan7,vegetarian11,eggetarian14,nonvegetarian18;actual3 directional choices fitmodelv3/weightnorm0.20853/solverconverged;vegan khichdi moved7th->1st;two-meal153suitableplans;Progressdatedloggedmeasurementsdisplayed. Resetonlysyntheticlearnerbackv0/0choices;samplehistorypreserved. PublicAPI verifiedtwofresh256bitcaps returnonlyownsyntheticprofile,a thirdcapempty,missingcap401;markedprofilescleared. Tests293backendpassed/40skipped,frontend48andbuildpassed. UI visiblydisclosesresetonserverrestart. No Supabase writes,permissionchanges,credentials,reimportorpaidservices. Existingproductionarchitectureandgatespreserved;M0/R45notcompleted. OwnerpresentationURLsready,no credential actionneeded.
+
 
 ## Owner deadline override: temporary public demo — 2026-11-30
 

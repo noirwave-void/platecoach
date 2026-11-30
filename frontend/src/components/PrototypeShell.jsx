@@ -95,18 +95,18 @@ export function CoachMascot({ small = false }) {
   return <div className={`coach-mascot${small ? " coach-mascot--small" : ""}`} aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 14c-7-9-4-15 3-13 6 2 6 7 5 12 11-7 18-3 11 5-4 4-11 6-18 5-9 3-14 0-18-5-5-7-1-12 6-9 5 2 7 4 11 5Z" fill="#7f9951"/><path d="M26 31c8-9 39-12 50 0l10 44c-13 13-56 14-71 0l6-44Z" fill="#ed6635"/><path d="M34 39c6-7 29-8 36 0l6 28c-11 8-37 8-47 0l5-28Z" fill="#381a12"/><circle cx="45" cy="51" r="3" fill="#f8d99e"/><circle cx="61" cy="51" r="3" fill="#f8d99e"/><path d="M45 60c5 5 11 5 16 0" fill="none" stroke="#f8d99e" strokeWidth="3" strokeLinecap="round"/><path d="M20 38c-4 6-6 13-6 20m66-26c5 5 7 11 8 17" fill="none" stroke="#f19a51" strokeWidth="4" strokeLinecap="round"/></svg></div>;
 }
 
-export function SetupFlow({ step, draft, onChange, onStep, onFinish, onSkip, onCancel, error, editing }) {
+export function SetupFlow({ step, draft, onChange, onStep, onFinish, onSkip, onCancel, error, editing, personal=false }) {
   return <main className="setup-screen">
-    <div className="setup-visual"><div className="setup-orbit setup-orbit--one"/><div className="setup-orbit setup-orbit--two"/><DishArt tone="citrus"/><div className="setup-visual-copy"><BrandMark/><h1>Build a plan that fits <em>your</em> day.</h1><p>Simple nutrition tracking, steady training, and one next step at a time.</p><span className="prototype-tag">{PRESENTATION ? "Synthetic presentation · real USDA nutrition" : "Local prototype · demo values clearly marked"}</span></div></div>
+    <div className="setup-visual"><div className="setup-orbit setup-orbit--one"/><div className="setup-orbit setup-orbit--two"/><DishArt tone="citrus"/><div className="setup-visual-copy"><BrandMark/><h1>Build a plan that fits <em>your</em> day.</h1><p>Simple nutrition tracking, steady training, and one next step at a time.</p><span className="prototype-tag">{personal ? "Fresh personal onboarding" : PRESENTATION ? "Synthetic presentation · real USDA nutrition" : "Local prototype · demo values clearly marked"}</span></div></div>
     <section className="setup-form-panel" aria-live="polite">
       <div className="setup-progress"><span style={{ width: `${step * 33.333}%` }}/></div>
       <p className="setup-step">{step === 1 ? "A little about you" : step === 2 ? "Your usual movement" : "Choose your direction"}</p>
       {step === 1 && <>
-        <h2>{editing ? "Update your details" : "Let’s make it yours."}</h2><p className="setup-description">{PRESENTATION ? "Use a synthetic profile for this isolated local presentation." : "Your profile stays in this browser for the prototype."}</p>
+        <h2>{editing ? "Update your details" : "Let’s make it yours."}</h2><p className="setup-description">{personal ? "Start with your own details. This fresh draft contains no demo data." : PRESENTATION ? "Use a synthetic profile for this isolated local presentation." : "Your profile stays in this browser for the prototype."}</p>
         <div className="form-grid">
           <label className="field field--full"><span>What should we call you?</span><input autoComplete="name" maxLength={48} onChange={e=>onChange("name",e.target.value)} placeholder="Your name (optional)" value={draft.name??""}/></label>
           <label className="field"><span>Age</span><span className="input-unit"><input inputMode="numeric" min="18" max="110" onChange={e=>onChange("age",e.target.value)} required type="number" value={draft.age}/><b>years</b></span></label>
-          <label className="field"><span>Sex for this estimate</span><select onChange={e=>onChange("sex",e.target.value)} value={draft.sex}><option value="female">Female</option><option value="male">Male</option></select></label>
+          <label className="field"><span>Sex for this estimate</span><select onChange={e=>onChange("sex",e.target.value)} value={draft.sex}>{personal&&<option value="">Select…</option>}<option value="female">Female</option><option value="male">Male</option></select></label>
           <label className="field"><span>Height</span><span className="input-unit"><input min="1" onChange={e=>onChange("heightCm",e.target.value)} required step="0.1" type="number" value={draft.heightCm}/><b>cm</b></span></label>
           <label className="field"><span>Current weight</span><span className="input-unit"><input min="1" onChange={e=>onChange("weightKg",e.target.value)} required step="0.1" type="number" value={draft.weightKg}/><b>kg</b></span></label>
         </div>
@@ -126,7 +126,7 @@ export function SetupFlow({ step, draft, onChange, onStep, onFinish, onSkip, onC
         {step>1?<button className="button button--quiet" onClick={()=>onStep(step-1)} type="button"><Icon name="back"/> Back</button>:editing?<button className="button button--quiet" onClick={onCancel} type="button">Cancel</button>:<span/>}
         {step<3?<button className="button button--primary" onClick={()=>onStep(step+1)} type="button">Continue <Icon name="arrow"/></button>:<div className="setup-final-actions"><button className="button button--text" onClick={onSkip} type="button">Continue without target</button><button className="button button--primary" onClick={onFinish} type="button">Calculate my target <Icon name="arrow"/></button></div>}
       </div>
-      <p className="setup-footnote">{PRESENTATION ? "Synthetic session saved in the local demonstration database. Calorie estimates use Mifflin-St Jeor and an activity multiplier, with goal adjustments." : "Prototype data is stored only in this browser. Nutrition estimates and demo food values are not professionally validated."}</p>
+      <p className="setup-footnote">{personal ? "Your fresh onboarding draft stays in this page. It is never sent to the demo session." : PRESENTATION ? "Synthetic session saved in the local demonstration database. Calorie estimates use Mifflin-St Jeor and an activity multiplier, with goal adjustments." : "Prototype data is stored only in this browser. Nutrition estimates and demo food values are not professionally validated."}</p>
     </section>
   </main>;
 }

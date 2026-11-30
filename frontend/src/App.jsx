@@ -3,6 +3,9 @@ import DemoCoach from "./components/PremiumCoach.jsx";
 import { ProfileOverview, ProfileEditor, TrainingView } from "./components/PremiumPages.jsx";
 import { PRESENTATION, HOSTED_PRESENTATION, DEMO_STORAGE_LABEL, demoRequest, sampleWeek } from "./api/demo.js";
 import AccountSession from "./components/AccountSession.jsx";
+import {leaveDemo} from './api/demoSession.js';
+import DemoModeBanner from './components/DemoModeBanner.jsx';
+import PersonalJourney from './components/PersonalJourney.jsx';
 import PreferencePanel from "./components/PreferencePanel.jsx";
 import MealEditor from "./components/MealEditor.jsx";
 import { AddActionSheet, WeightDialog, WorkoutDialog } from "./components/PrototypeForms.jsx";
@@ -46,7 +49,8 @@ function readSession() {
   } catch { return emptySession(); }
 }
 
-function App() {
+function DemoApp() {
+  const [showWelcome,setShowWelcome]=useState(new URLSearchParams(location.search).get('journey')==='welcome');
   const [session, setSession] = useState(readSession);
   const [demoFoods,setDemoFoods]=useState([]);
   const [demoReady,setDemoReady]=useState(!PRESENTATION);
@@ -58,7 +62,7 @@ function App() {
     let active=true;
     Promise.all([demoRequest("catalogue"),demoRequest("session")]).then(([catalogue,saved])=>{
       if(!active)return;
-      setDemoFoods(catalogue.foods);setSession(saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession());setDemoReady(true);setSync(DEMO_STORAGE_LABEL);
+      setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession());setDemoReady(true);setSync(DEMO_STORAGE_LABEL);
     }).catch(e=>{if(active)setConnectionError(e.message);});
     return ()=>{active=false;};
   },[]);
@@ -133,17 +137,17 @@ function App() {
   function addWeight() { setShowActions(false); setWeightDraft({ entry: null }); }
   function addWorkout() { setShowActions(false); setWorkoutDraft({ entry: null }); }
 
-  if(PRESENTATION&&!demoReady)return <div className="prototype-app demo-welcome"><p className="eyebrow">PLATECOACH PRESENTATION</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Opening your isolated session and validated USDA catalogue."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
-  if(PRESENTATION&&!session.profileComplete&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED DEMONSTRATION · USE SYNTHETIC DATA</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or build your own synthetic profile.</p><div className="demo-welcome-actions"><button className="button button--primary" onClick={()=>setSession(sampleWeek(demoFoods))}>Explore the sample week →</button><button className="button button--outline" onClick={()=>startSetup()}>Start with goal setup</button></div><div className="demo-welcome-facts"><span><b>{demoFoods.length.toLocaleString()}</b> real USDA foods</span><span><b>Individual ML</b> learns from your choices</span><span><b>{HOSTED_PRESENTATION?"Isolated demo":"Local & durable"}</b> {HOSTED_PRESENTATION?"temporary · resets on restart":"no hosted setup required"}</span></div><small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the validated USDA catalogue.</small></div>;
+  if(PRESENTATION&&!demoReady&&!showWelcome)return <div className="prototype-app demo-welcome"><p className="eyebrow">PLATECOACH PRESENTATION</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Opening your isolated session and validated USDA catalogue."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
+  if(PRESENTATION&&(showWelcome||!session.profileComplete)&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED DEMONSTRATION · USE SYNTHETIC DATA</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or start fresh with your own account.</p><div className="demo-welcome-actions"><button className="button button--primary" disabled={!demoReady} onClick={()=>{history.replaceState(null,"","/");setShowWelcome(false);setSession(sampleWeek(demoFoods));}}>Explore the sample week →</button><button className="button button--outline" onClick={()=>leaveDemo("personal")}>Start my own journey</button></div><div className="demo-welcome-facts"><span><b>{demoReady?demoFoods.length.toLocaleString():"Loading catalogue…"}</b> {demoReady?"real USDA foods":"Demo backend may be waking up"}</span><span><b>Individual ML</b> learns from your choices</span><span><b>{HOSTED_PRESENTATION?"Isolated demo":"Local & durable"}</b> {HOSTED_PRESENTATION?"temporary · resets on restart":"no hosted setup required"}</span></div><small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the validated USDA catalogue.</small></div>;
   if (!session.profileComplete || setup) {
     const flow = setup || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
     const draft = { ...flow.draft.profile, ...flow.draft };
-    return <div className="prototype-app prototype-app--setup"><SetupFlow step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => setSetup(current => ({ ...(current || flow), step, error: "" }))} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
+    return <div className="prototype-app prototype-app--setup">{PRESENTATION&&<DemoModeBanner/>}<SetupFlow step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => setSetup(current => ({ ...(current || flow), step, error: "" }))} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
   }
 
   return <div className="prototype-app">
+    {PRESENTATION&&<DemoModeBanner/>}
     <div className="app-backdrop" aria-hidden="true"/>
-    {PRESENTATION&&<div className="presentation-banner"><span><i/> Presentation session <b>· synthetic participant · data may reset after server restart</b></span><span>{demoFoods.length.toLocaleString()} USDA foods · {sync}</span><button onClick={()=>{if(confirm("Replace only the synthetic presentation log with the sample week? Learned preferences stay saved."))setSession(sampleWeek(demoFoods));}}>Load sample week</button></div>}
     {connectionError&&<div className="demo-error" role="alert">{connectionError}</div>}
     <AppHeader currentPage={({home:"Overview",diary:"Nutrition",coach:"Coach",training:"Training",progress:"Progress",profile:"Profile"})[view]} storageLabel={PRESENTATION?sync:undefined} date={new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`))} profileName={session.profile.name} onEditProfile={() => setView("profile")}/>
     <main className="app-main" key={view}>
@@ -165,4 +169,4 @@ function App() {
   </div>;
 }
 
-export default App;
+export default function App(){return new URLSearchParams(location.search).get('journey')==='personal'?<PersonalJourney/>:<DemoApp/>;}

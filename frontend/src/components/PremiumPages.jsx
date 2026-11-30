@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ACTIVITY_OPTIONS, GOAL_OPTIONS } from "../data/options.js";
 import { calculateDailyTargets } from "../lib/calculator.js";
 import DietaryPreferenceCards from "./DietaryPreferenceCards.jsx";
-import {HOSTED_PRESENTATION} from "../api/demo.js";
+import {DemoActions} from './DemoModeBanner.jsx';
+import {PRESENTATION,HOSTED_PRESENTATION} from "../api/demo.js";
 import { Icon } from "./PrototypeShell.jsx";
 const fmt=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString():"—";
 
@@ -14,6 +15,7 @@ export function ProfileOverview({session,onEdit,onGoals,onPersonalize,onDietChan
     <div className="profile-columns"><section className="profile-panel"><div className="section-title"><h2>Personal details</h2><Icon name="user"/></div><dl className="detail-list"><div><dt>Age</dt><dd>{profile.age} years</dd></div><div><dt>Height</dt><dd>{profile.heightCm} cm</dd></div><div><dt>Profile weight</dt><dd>{profile.weightKg} kg</dd></div><div><dt>Sex used in estimate</dt><dd>{profile.sex==='female'?"Female":"Male"}</dd></div></dl><p className="panel-note">Your latest weight logs appear in Progress. Profile measurements are used only in the target estimate.</p></section>
       <section className="profile-panel"><div className="section-title"><h2>Daily nutrition targets</h2><button className="text-action" onClick={onGoals}>Update Goals <Icon name="arrow" size={15}/></button></div><div className="profile-target"><strong>{targets?fmt(targets.calorieTarget):"—"}</strong><span>kcal / day</span><span className="estimate-mark">ESTIMATE</span></div><div className="target-macro-row">{[["Protein","proteinG"],["Carbs","carbohydrateG"],["Fat","fatG"]].map(([label,key])=><div key={key}><span>{label}</span><strong>{targets?fmt(targets[key]):"—"}<small>g</small></strong></div>)}</div><p className="panel-note">Mifflin–St Jeor estimate × activity factor, adjusted for your selected goal. Not a clinical prescription.</p></section></div>
     <section className="profile-panel profile-preferences"><div><p className="eyebrow">MAKE IT YOURS</p><h2>Food & personalization</h2><p>Your dietary preference filters every meal and taste question before nutrition checks and ranking.</p></div><DietaryPreferenceCards value={session.dietaryPattern} onChange={onDietChange}/><button className="button button--outline" onClick={onPersonalize}><Icon name="sparkle" size={16}/> Manage personalization</button></section>
+    {PRESENTATION&&<section className="profile-panel profile-demo-exit"><div><p className="eyebrow">DEMO MODE</p><h2>Ready for your own journey?</h2><p>Your account starts fresh. Sample history and learned preferences are never imported.</p></div><DemoActions/></section>}
     <div className="session-notice"><span className="status-dot"/><p>This is an isolated synthetic session. Profile, food logs and learned preferences are saved in {HOSTED_PRESENTATION?"temporary server storage; data may reset after a server restart":"the local demonstration database"}.</p></div>
   </div>;
 }

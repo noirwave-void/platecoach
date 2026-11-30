@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 import { sessionProvider } from "./session.ts";
 import { preferenceClient } from "./preferences.ts";
 
+test('account creation sends only explicit account credentials and redirect, never demo data',async()=>{
+ let submitted;const provider=sessionProvider({signUp:async payload=>{submitted=payload;return {data:{session:null},error:null};}});
+ assert.deepEqual(await provider.signUp('new@example.test','private-fixture-password','https://platecoach.example/?journey=personal'),{userId:null,needsConfirmation:true});
+ assert.deepEqual(Object.keys(submitted).sort(),['email','options','password']);
+ assert.deepEqual(submitted.options,{emailRedirectTo:'https://platecoach.example/?journey=personal'});
+});
+
 test("every preference call uses the current refreshed session token", async () => {
   let token = "before-refresh";
   const auth = { getSession: async () => ({data:{session:{access_token:token}},error:null}) };
