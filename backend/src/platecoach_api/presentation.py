@@ -83,16 +83,18 @@ def load_foods():
     return foods,len(rows)
 
 
-def create_demo_app(database=None):
+def create_demo_app(database=None, *, repository=None, catalogue_data=None, hosted_guard=None):
     if os.environ.get('PLATECOACH_DEMO')!='1':
         raise RuntimeError('Presentation app requires explicit PLATECOACH_DEMO=1; hosted app is separate.')
-    store=DemoStore(database or ROOT/'data/presentation/demo.sqlite3')
-    foods,total=load_foods();by_id={f['id']:f for f in foods}
+    store=repository or DemoStore(database or ROOT/'data/presentation/demo.sqlite3')
+    foods,total=catalogue_data if catalogue_data is not None else load_foods()
+    by_id={f['id']:f for f in foods}
     featured=build_recipes(foods)
     by_id.update({f['id']:f for f in featured})
     app=FastAPI(title='PlateCoach · synthetic presentation',docs_url=None)
     app.add_middleware(GZipMiddleware,minimum_size=1000,compresslevel=5)
     def local_only(request:Request):
+        if hosted_guard is not None:return hosted_guard(request)
         host=request.headers.get('host','').split(':')[0]
         origin=request.headers.get('origin','')
         if host not in ('localhost','127.0.0.1','testserver') or (origin and origin not in ('http://127.0.0.1:5173','http://localhost:5173')):
@@ -120,11 +122,12 @@ def create_demo_app(database=None):
         return candidates,{'targets':target_values,'consumed':totals,'required_dietary_tags':[pattern]}
     service=PreferenceService(provider,store,mode='experimental_beta',
         grants={SUBJECT:Grant('owner-authorized-synthetic-presentation',True)})
-    with store.transaction(SUBJECT):
-        if not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
+    if hosted_guard is None:
+        with store.transaction(SUBJECT):
+            if not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
 
     @app.get('/health/live')
-    def health():return {'status':'ok','mode':'synthetic-local-demo','hosted_connected':False}
+    def health():return {'status':'ok','mode':'synthetic-hosted-demo' if hosted_guard else 'synthetic-local-demo','hosted_connected':bool(hosted_guard)}
     @app.get('/demo/catalogue',dependencies=[Depends(local_only)])
     def catalogue():return JSONResponse({'foods':foods,'total':total,'complete':len(foods),'version':'usda-final-v1'})
     @app.get('/demo/recipes',dependencies=[Depends(local_only)])
@@ -200,6 +203,7 @@ def create_demo_app(database=None):
         request=SimpleNamespace(local_date=body.local_date,occasion=body.occasion,time_zone='UTC',dietary_preferences=[],
                                 portion_preference=None,portion_scale=body.portion_scale,collect_preference=body.personalize)
         with store.transaction(SUBJECT):
+            if not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
             pattern=normalize_pattern((store.read('session') or {}).get('dietaryPattern'))
             if body.dietary_pattern is not None and body.dietary_pattern!=pattern:
                 raise HTTPException(409,{'code':'diet_changed','message':'Your dietary preference changed. Load current eligible meals.'})

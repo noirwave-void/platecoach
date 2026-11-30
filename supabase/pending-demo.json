@@ -1,0 +1,8 @@
+{
+  "file": "202611300001_isolated_demo_sessions.sql",
+  "sha256": "b96fd3d0bfae232a927dd7cec843af610ba5f7f509a6b96a5ed5f70a0de30fe1",
+  "scope": "Isolated synthetic presentation sessions and published catalogue read access only",
+  "baseline": "20261129-pg17-role-creator",
+  "requires_preference_migration": false,
+  "hosted_applied": false
+}

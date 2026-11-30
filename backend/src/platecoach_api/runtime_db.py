@@ -11,6 +11,7 @@ from psycopg_pool import ConnectionPool
 
 TARGET='ublmaovyouwryajqrnwx'
 VARIABLES={
+    'demo':('PLATECOACH_DEMO_DATABASE_URL','platecoach_demo_runtime'),
     'preferences':('PLATECOACH_PREFERENCE_DATABASE_URL','platecoach_preference_writer'),
     'nutrition':('PLATECOACH_NUTRITION_DATABASE_URL','platecoach_nutrition_writer'),
     'recommendation':('PLATECOACH_RECOMMENDATION_DATABASE_URL','platecoach_recommendation_reader'),

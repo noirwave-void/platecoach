@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import DemoCoach from "./components/PremiumCoach.jsx";
 import { ProfileOverview, ProfileEditor, TrainingView } from "./components/PremiumPages.jsx";
-import { PRESENTATION, demoRequest, sampleWeek } from "./api/demo.js";
+import { PRESENTATION, HOSTED_PRESENTATION, DEMO_STORAGE_LABEL, demoRequest, sampleWeek } from "./api/demo.js";
 import AccountSession from "./components/AccountSession.jsx";
 import PreferencePanel from "./components/PreferencePanel.jsx";
 import MealEditor from "./components/MealEditor.jsx";
@@ -58,14 +58,14 @@ function App() {
     let active=true;
     Promise.all([demoRequest("catalogue"),demoRequest("session")]).then(([catalogue,saved])=>{
       if(!active)return;
-      setDemoFoods(catalogue.foods);setSession(saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession());setDemoReady(true);setSync("Saved to local database");
+      setDemoFoods(catalogue.foods);setSession(saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession());setDemoReady(true);setSync(DEMO_STORAGE_LABEL);
     }).catch(e=>{if(active)setConnectionError(e.message);});
     return ()=>{active=false;};
   },[]);
   useEffect(()=>{
     if(!PRESENTATION||!demoReady)return;
     setSync("Saving…");
-    writes.current=writes.current.catch(()=>{}).then(()=>demoRequest("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync("Saved to local database");setConnectionError("");});
+    writes.current=writes.current.catch(()=>{}).then(()=>demoRequest("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync(DEMO_STORAGE_LABEL);setConnectionError("");});
     writes.current.catch(e=>{setConnectionError(e.message);setSync("Save pending · retry a change");});
   },[session,demoReady]);
 
@@ -133,8 +133,8 @@ function App() {
   function addWeight() { setShowActions(false); setWeightDraft({ entry: null }); }
   function addWorkout() { setShowActions(false); setWorkoutDraft({ entry: null }); }
 
-  if(PRESENTATION&&!demoReady)return <div className="prototype-app demo-welcome"><p className="eyebrow">PLATECOACH PRESENTATION</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Opening your local session and validated USDA catalogue."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
-  if(PRESENTATION&&!session.profileComplete&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED PRESENTATION · NO REAL ACCOUNTS</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or build your own synthetic profile.</p><div className="demo-welcome-actions"><button className="button button--primary" onClick={()=>setSession(sampleWeek(demoFoods))}>Explore the sample week →</button><button className="button button--outline" onClick={()=>startSetup()}>Start with goal setup</button></div><div className="demo-welcome-facts"><span><b>{demoFoods.length.toLocaleString()}</b> real USDA foods</span><span><b>Individual ML</b> learns from your choices</span><span><b>Local & durable</b> no hosted setup required</span></div><small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the local USDA snapshot.</small></div>;
+  if(PRESENTATION&&!demoReady)return <div className="prototype-app demo-welcome"><p className="eyebrow">PLATECOACH PRESENTATION</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Opening your isolated session and validated USDA catalogue."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
+  if(PRESENTATION&&!session.profileComplete&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED DEMONSTRATION · USE SYNTHETIC DATA</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or build your own synthetic profile.</p><div className="demo-welcome-actions"><button className="button button--primary" onClick={()=>setSession(sampleWeek(demoFoods))}>Explore the sample week →</button><button className="button button--outline" onClick={()=>startSetup()}>Start with goal setup</button></div><div className="demo-welcome-facts"><span><b>{demoFoods.length.toLocaleString()}</b> real USDA foods</span><span><b>Individual ML</b> learns from your choices</span><span><b>{HOSTED_PRESENTATION?"Isolated & durable":"Local & durable"}</b> {HOSTED_PRESENTATION?"saved in Supabase":"no hosted setup required"}</span></div><small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the validated USDA catalogue.</small></div>;
   if (!session.profileComplete || setup) {
     const flow = setup || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
     const draft = { ...flow.draft.profile, ...flow.draft };

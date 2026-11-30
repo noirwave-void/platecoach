@@ -10,6 +10,7 @@ data/raw/*.csv
 __pycache__/
 *.py[cod]
 *.egg-info/
+/backend/build/
 .pytest_cache/
 
 # Local environment secrets

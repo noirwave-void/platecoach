@@ -10,7 +10,7 @@ def configuration(purpose='recommendation',user=None,host=None):
     return f"host={host or 'db.'+runtime.TARGET+'.supabase.co'} port=5432 dbname=postgres user={user or role} password=fixture_secret sslmode=disable"
 
 
-@pytest.mark.parametrize('purpose',['nutrition','recommendation','preferences'])
+@pytest.mark.parametrize('purpose',['nutrition','recommendation','preferences','demo'])
 def test_runtime_pool_target_tls_and_identity_checks(monkeypatch,purpose):
     variable,role=runtime.VARIABLES[purpose]
     monkeypatch.setenv(variable,configuration(purpose))

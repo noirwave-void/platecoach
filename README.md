@@ -36,6 +36,27 @@ hosted runtime with isolated sessions and Supabase persistence; a static fronten
 upload alone does not run the Python learner. Experimental real-participant
 collection remains disabled. No real-world effectiveness or clinical claims.
 
+The hosted presentation adapter is `platecoach_api.hosted_demo:create_hosted_demo_app`.
+`render.yaml` specifies a free Python service with no persistent disk. Its dedicated
+`platecoach_demo_runtime` connection reads the published Supabase USDA catalogue;
+each synthetic browser session has a random 256-bit capability and separate,
+RLS-protected PostgreSQL state. The actual pairwise model, meals, dietary setting
+and progress survive worker restarts. Session access expires after seven days;
+this is not an automatic physical deletion policy. Use synthetic examples only.
+
+The additive `202611300001_isolated_demo_sessions.sql` is separate from the
+seven deployed migrations and the pending genuine-user preference migration.
+It creates only the private demo table, restricted role and read-only published
+catalogue policies. It must be applied and its role configured before Render can
+start. No existing runtime passwords or catalogue rows need to change.
+
+For Vercel, select the `frontend` root, set `VITE_PRESENTATION_MODE=1` and
+`VITE_DEMO_API_ORIGIN` to the actual Render HTTPS origin. Set Render's
+`PLATECOACH_DEMO_ALLOWED_ORIGINS` to the exact Vercel HTTPS origin. Only Render
+receives `PLATECOACH_DEMO_DATABASE_URL`; never put any database credential in
+Vite variables. Hosting account access and the restricted database connection
+are still required; repository publication alone does not deploy either service.
+
 Checks:
 
 ```powershell
