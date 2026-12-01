@@ -5,6 +5,7 @@ from functools import lru_cache
 import os
 import re
 import hashlib
+from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
@@ -30,7 +31,7 @@ class TemporaryNamespaceMiddleware(BaseHTTPMiddleware):
     def __init__(self,app,verifier):super().__init__(app);self.verifier=verifier
     async def dispatch(self,request,call_next):
         if request.url.path=='/health/live':return await call_next(request)
-        personal=request.headers.get('x-platecoach-demo')=='personal-temporary'
+        personal=request.headers.get('x-platecoach-demo')=='personal-temporary' or request.url.path.startswith('/v1/')
         if personal:
             try:
                 token=extract_bearer_token(request.headers.get('authorization'))
@@ -77,6 +78,22 @@ def create_ephemeral_demo_app(*,identity_verifier=None):
             raise HTTPException(401,'Isolated synthetic demo session required.')
     app=create_demo_app(repository=store,catalogue_data=load_foods(Path(__file__).parent/'assets/usda-serving.jsonl.gz'),hosted_guard=guard,personal_context=PERSONAL.get)
     app.state.temporary_store=store
+    # Reuse the authenticated production routes and their existing restricted pools.
+    from .app import app as persistent_app,lifespan as persistent_lifespan
+    from . import persistent_routes,preference_routes
+    os.environ.setdefault('SUPABASE_URL',AUTH_URL)
+    os.environ.setdefault('SUPABASE_JWT_ISSUER',AUTH_URL+'/auth/v1')
+    os.environ.setdefault('SUPABASE_JWKS_URL',AUTH_URL+'/auth/v1/.well-known/jwks.json')
+    if os.getenv('PLATECOACH_SUPABASE_PUBLISHABLE_KEY'):
+        os.environ.setdefault('SUPABASE_PUBLISHABLE_KEY',os.environ['PLATECOACH_SUPABASE_PUBLISHABLE_KEY'])
+    app.router.routes.extend(route for route in persistent_app.routes if getattr(route,'path','').startswith('/v1/'))
+    @asynccontextmanager
+    async def connected_lifespan(application):
+        async with persistent_lifespan(persistent_app):
+            try:yield
+            finally:
+                if personal_store is not None:pool.close()
+    app.router.lifespan_context=connected_lifespan
     @app.get('/demo/storage')
     def storage():
         return {'personal_storage':'postgres' if personal_store and PERSONAL.get() else 'temporary',

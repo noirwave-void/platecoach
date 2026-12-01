@@ -31,6 +31,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
   );
   const [items, setItems] = useState(() => (initialMeal?.items ?? []).map((item) => ({ ...item })));
   const [query, setQuery] = useState("");
+  const [searchOpen,setSearchOpen]=useState(false);
   const [selectedFoodId, setSelectedFoodId] = useState("");
   const [quantity, setQuantity] = useState("100");
   const [error, setError] = useState("");
@@ -56,6 +57,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
 
 
   function selectFood(food) {
+    setSearchOpen(false);
     setSelectedFoodId(food.id);
     setQuery(food.name);
     setQuantity(String(food.unit === "g" || food.unit === "ml" ? 100 : 1));
@@ -80,6 +82,7 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
     try { setItems((current) => [...current, createFoodItem(selectedFood, validation.quantity)]); }
     catch (cause) { setError(cause.message || "This food could not be added safely."); return; }
     setSelectedFoodId("");
+    setSearchOpen(false);
     setQuery("");
     setQuantity("100");
     setQuantityError("");
@@ -168,7 +171,10 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                 <input
                   autoFocus
                   autoComplete="off"
+                  onFocus={()=>{if(!selectedFood)setSearchOpen(true);}}
+                  onKeyDown={event=>{if(event.key==='Escape')setSearchOpen(false);}}
                   onChange={(event) => {
+                    setSearchOpen(true);
                     setQuery(event.target.value);
                     setSelectedFoodId("");
                     setError("");
@@ -176,11 +182,11 @@ export default function MealEditor({ initialMeal, catalog, onCancel, onSave, onS
                   placeholder="Search food name"
                   role="combobox"
                   aria-autocomplete="list"
-                  aria-expanded={suggestions.length > 0}
+                  aria-expanded={searchOpen && suggestions.length > 0}
                   value={query}
                 />
               </label>
-              {suggestions.length > 0 && (
+              {searchOpen && suggestions.length > 0 && (
                 <ul className="food-suggestions" role="listbox" aria-label="Food suggestions">
                   {suggestions.map((food) => (
                     <li key={food.id} role="option" aria-selected={selectedFoodId === food.id}>

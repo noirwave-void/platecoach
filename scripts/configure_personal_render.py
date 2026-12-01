@@ -8,6 +8,8 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
+import socket
 import sys
 import time
 
@@ -59,6 +61,24 @@ def existing_publishable_key(path=None):
     key=values.get('VITE_SUPABASE_PUBLISHABLE_KEY','')
     return key if key.startswith('sb_publishable_') and '\n' not in key else None
 
+def resolve_existing_endpoint(admin,*,ask=getpass.getpass,resolver=socket.getaddrinfo):
+    """Use a known official session endpoint only when the configured host has no DNS answer."""
+    host=admin['host'].lower()
+    try:
+        resolver(host,5432,type=socket.SOCK_STREAM)
+        return admin
+    except socket.gaierror:pass
+    candidate=os.getenv('PLATECOACH_SESSION_POOLER_HOST','').strip().lower()
+    if not candidate:
+        candidate=ask('Existing Supabase SESSION-pooler hostname only (hidden; port 5432): ').strip().lower()
+    require(bool(re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*\.pooler\.supabase\.com',candidate)),
+            'Use the existing Supabase session-pooler hostname only; no URL, port or new endpoint.')
+    try:resolver(candidate,5432,type=socket.SOCK_STREAM)
+    except socket.gaierror:raise GuardFailure('The supplied official session-pooler hostname also has no DNS answer.') from None
+    corrected=dict(admin,host=candidate,user=f'postgres.{TARGET}')
+    print('Using the resolved existing session endpoint; hostname hidden. TLS verify-full remains required.')
+    return corrected
+
 def main():
     at('local migration hash and interactive terminal')
     require(sys.stdin.isatty(),'Run in an interactive PowerShell terminal.')
@@ -68,6 +88,8 @@ def main():
     require(digest==MIGRATION_SHA,'The reviewed personal adapter migration has changed.')
     at('private migration connection input')
     admin=deploy.read_migration_connection()
+    at('read-only DNS resolution of existing PostgreSQL endpoint')
+    admin=resolve_existing_endpoint(admin)
     host=admin['host'];port=admin.get('port','5432')
     user='platecoach_nutrition_writer' if host==f'db.{TARGET}.supabase.co' else f'platecoach_nutrition_writer.{TARGET}'
     at('private existing runtime credential input')

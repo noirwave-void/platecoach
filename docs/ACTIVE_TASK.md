@@ -1,5 +1,9 @@
 # Active Task — PlateCoach
 
+## Focused UI and refresh stability — 2026-12-01
+
+Closed food suggestions explicitly after selection/add; arbitrary quantities and inline meal-item edits reuse existing validation and nutrition calculations. Added defensive session hydration, optional storage-capability lookup and React recovery UI. Reconnected personal preference controls to existing authenticated v1 routes and restricted-pool lifecycle; server enrollment/consent gates remain mandatory. Focused hydration and temporary-session tests plus production build passed. Hosted preference credentials/enrollment and live deployment remain unverified.
+
 ## Personal-account persistence adapter — 2026-12-01
 
 Follow-up: target-matched public key reuse resolved the input blocker. The restricted nutrition-writer connection still failed without SQLSTATE. The configurator now reuses the existing safe PostgreSQL classifier, including chained driver causes, for its read-only direct probe. Hosted completion still requires private credential input and live verification.

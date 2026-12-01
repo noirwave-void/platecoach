@@ -2,16 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { preferenceClient } from "../api/preferences.ts";
 
 export default function PreferencePanel({ date, sessionProvider }) {
-  const api = useRef(preferenceClient(sessionProvider.getAccessToken, import.meta.env.VITE_API_BASE_URL || "/api"));
+  const api = useRef(preferenceClient(sessionProvider.getAccessToken, import.meta.env.VITE_DEMO_API_ORIGIN || import.meta.env.VITE_API_BASE_URL || "/api"));
   const [status, setStatus] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [consent, setConsent] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const locked=useRef(false);
   useEffect(() => { act(refresh); }, [date]);
 
   async function act(operation) {
+    if(locked.current)return;
+    locked.current=true;
     setBusy(true); setError("");
     try { await operation(); }
     catch (e) {
@@ -20,7 +23,7 @@ export default function PreferencePanel({ date, sessionProvider }) {
         e.status === 409 ? "This choice expired or changed. Refresh choices." :
         "Preferences are unavailable. Your usual recommendations are available below.");
       if (e.status === 401) { setStatus(null); setResult(null); }
-    } finally { setBusy(false); }
+    } finally { locked.current=false;setBusy(false); }
   }
   async function refresh() {
     setResult(null);

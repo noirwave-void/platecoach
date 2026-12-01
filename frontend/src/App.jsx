@@ -19,6 +19,7 @@ import { createFoodItem, normalizeSavedMeal, validateFoodDefinition } from "./li
 import { isValidDateKey, isValidWeightKg, localDateKey, validateMealRecord, validateWorkout, validateWeightKg } from "./lib/prototype.js";
 
 import {normalizeDietaryPattern} from "./lib/dietary.js";
+import {hydrateSession} from './lib/hydrateSession.js';
 
 const STORAGE_KEY = PRESENTATION ? "platecoach.presentation.v1" : "platecoach.local.prototype.v2";
 const LEGACY_KEY = "platecoach.phase1.session.v1";
@@ -62,9 +63,9 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
   useEffect(()=>{
     if (!PRESENTATION) return;
     let active=true;
-    Promise.all([request("catalogue"),request("session"),request("storage")]).then(([catalogue,saved,storage])=>{
+    Promise.all([request("catalogue"),request("session"),request("storage").catch(()=>({personal_storage:'temporary'}))]).then(([catalogue,saved,storage])=>{
       if(!active)return;
-      setPersonalDurable(storage.personal_storage==="postgres");setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal));setDemoReady(true);setSync(personal?(storage.personal_storage==="postgres"?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);
+      setPersonalDurable(storage.personal_storage==="postgres");setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...hydrateSession(saved,emptySession(personal)),dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal));setDemoReady(true);setSync(personal?(storage.personal_storage==="postgres"?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);
     }).catch(e=>{if(active)setConnectionError(e.message);});
     return ()=>{active=false;};
   },[]);
@@ -162,6 +163,7 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
       {view === "coach" && !PRESENTATION && <AccountSession>{provider => <PreferencePanel date={date} sessionProvider={provider} />}</AccountSession>}
       {view === "coach" && !PRESENTATION && <CoachView targets={session.targets} meals={session.meals} date={date} onAddRecipe={addRecommendedRecipe} feedback={session.coachFeedback} onFeedback={(id, value) => setSession(current => ({ ...current, coachFeedback: { ...current.coachFeedback, [id]: current.coachFeedback[id] === value ? "" : value } }))}/>}
       {view === "coach" && PRESENTATION && <DemoCoach request={request} personal={personal} key={session.dietaryPattern} dietaryPattern={session.dietaryPattern} date={date} targets={session.targets} initialTab={coachTab} revision={session.meals} flush={()=>{const pending=writes.current.catch(()=>{}).then(()=>request("session",{method:"PUT",body:JSON.stringify(session)}));writes.current=pending;return pending;}} onLogFood={food=>{setMealDraft({meal:{id:uid(),name:"Lunch",title:food.name,localDate:date,items:food.recipeIngredients ? food.recipeIngredients.map(part=>createFoodItem(part.food,part.grams*(food.portionScale||1))) : [createFoodItem(food,100*(food.portionScale||1))]}});}}/>}
+      {view === "coach" && personal && <AccountSession>{provider=><PreferencePanel key={session.dietaryPattern} date={date} sessionProvider={provider}/>}</AccountSession>}
       {view === "profile" && <ProfileOverview personal={personal} onSignOut={exitAccount} session={session} onEdit={()=>setProfileEditor("profile")} onGoals={()=>setProfileEditor("goals")} onPersonalize={()=>{setCoachTab("personalize");setView("coach");}} onDietChange={dietaryPattern=>setSession(current=>({...current,dietaryPattern}))}/>}
       {view === "training" && <TrainingView personal={personal} workouts={session.workouts} onAdd={addWorkout} onEdit={entry=>setWorkoutDraft({entry})} onDelete={deleteWorkout}/>}
       {view === "progress" && <ProgressView personal={personal} meals={session.meals} date={date} weights={session.weights} workouts={session.workouts} onAddWeight={addWeight} onEditWeight={entry => setWeightDraft({ entry })} onDeleteWeight={deleteWeight} onAddWorkout={addWorkout} onEditWorkout={entry => setWorkoutDraft({ entry })} onDeleteWorkout={deleteWorkout}/>}

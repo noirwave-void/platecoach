@@ -1,5 +1,7 @@
 # PlateCoach Iteration Log
 
+2026-12-01 — Focused stability: dropdown close state, safe partial-session hydration, optional capability endpoint, React recovery boundary, duplicate preference-action guard and production v1 route integration. Hydration test passed; ephemeral account/demo tests 3 passed; frontend build passed. Existing quantity editing preserved. No hosted credential or beta gate bypass.
+
 2026-12-01 — Configurator follow-up: invalid publishable-key entry resolved through target-matched frontend key reuse. Restricted nutrition-writer direct connection still returned no SQLSTATE; reused the existing safe PostgreSQL classifier for chained driver causes. Local classifier tests and PostgreSQL pool restart passed. Hosted credential access remains required.
 
 2026-12-01 — Personal persistence: added restricted nutrition adapter, existing-table owner REST mapping, additive client-meal-ID/display-name migration, secure Render configuration step, frontend restoration/status updates. Local PG17 owner/snapshot/idempotency/rollback test passed; backend 308 passed / 44 skipped; frontend build passed. Hosted execution awaits private credentials.

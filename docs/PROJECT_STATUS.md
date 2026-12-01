@@ -1,5 +1,7 @@
 # PlateCoach Project Status
 
+2026-12-01: Focused UI/refresh fixes implemented locally. Personal preference UI reaches existing authenticated APIs with enrollment gates preserved; hosted runtime configuration, live rollout and learned-state restart proof remain pending.
+
 2026-12-01: Personal-account repository adapter implemented and locally tested (PG17; full backend 308 passed / 44 skipped). Hosted migration and restricted Render secrets are pending private owner configuration. Sample storage remains temporary; no hosted write or live persistence claim yet.
 
 ## Flexible recommendation targets - 2026-12-01
