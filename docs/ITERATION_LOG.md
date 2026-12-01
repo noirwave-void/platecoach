@@ -1,5 +1,7 @@
 # PlateCoach Iteration Log
 
+2026-12-02: Hosted preference migration applied and tracking aligned to pinned repository identity. Verified restricted roles and private forced RLS. External named credential vault created with user-only ACL; values never emitted. Credential activation/deploy/live account verification remain pending dashboard authentication handoff. Five focused transport tests passed for concurrent-read consolidation and isolation.
+
 2026-12-01: Queried actual hosted ledgers and missing preference objects with connected Supabase tools. Updated exact-hash history reconciliation and consolidated private finishing workflow; 16 focused tests passed. No hosted write claimed before private credential execution.
 
 2026-12-01: Personal A/B fixes — saved consent restoration, persisted response progress, optional continued questions, measured assembly candidates and shared trusted CA for runtime pools. Focused tests 19 passed, production build passed. Render has nutrition credentials but lacks the two preference/recommendation runtime URLs; requested private entry only.

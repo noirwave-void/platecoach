@@ -1,9 +1,13 @@
 // Warm only on demand, not a paid keep-alive or background polling service.
 export function createAccountRequest(send,provider,userId){
+  const reads=new Map();
   return async(path,options={})=>{
     const token=await provider.getAccessToken(userId);
     if(!token)throw new Error('Your account session ended. Sign in again.');
-    return send(path,{...options,headers:{...options.headers,'X-PlateCoach-Demo':'personal-temporary',Authorization:`Bearer ${token}`}});
+    const perform=()=>send(path,{...options,headers:{...options.headers,'X-PlateCoach-Demo':'personal-temporary',Authorization:`Bearer ${token}`}});
+    if(options.method&&options.method!=='GET')return perform();
+    if(!reads.has(path))reads.set(path,Promise.resolve().then(perform).finally(()=>reads.delete(path)));
+    return reads.get(path);
   };
 }
 export function createBackendTransport(origin,{fetchImpl=(...args)=>fetch(...args),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){

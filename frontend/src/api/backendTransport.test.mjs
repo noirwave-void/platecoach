@@ -1,6 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createBackendTransport,createAccountRequest} from './backendTransport.js';
+test('concurrent hydration reads share only the same captured account request',async()=>{
+  let calls=0,release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  const request=createAccountRequest(async()=>{calls++;await pending;return {};},{getAccessToken:async()=> 'token'},'account-a');
+  const first=request('session'),second=request('session');
+  await new Promise(resolve=>setTimeout(resolve,0));assert.equal(calls,1);
+  release();await Promise.all([first,second]);await request('session');assert.equal(calls,2);
+});
 test('cold startup is shared, bounded, then safe reads retry transient gateway failures',async()=>{
   let health=0,reads=0;const waits=[];
   const client=createBackendTransport('https://backend.example',{wait:async ms=>waits.push(ms),fetchImpl:async url=>{
