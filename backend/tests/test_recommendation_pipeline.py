@@ -64,7 +64,7 @@ def test_external_training_examples_require_explicit_semantics_and_reject_workou
 def test_macros_are_objectives_not_eligibility_vetoes(macros):
     rows=prepare_candidates([candidate('tofu',tags=('vegan',))],targets=dict(zip(NUTRIENTS,[1100,*[max(0,m) for m in macros]])),consumed=dict(zip(NUTRIENTS,[0,*[max(0,-m) for m in macros]])),required_dietary_tags=['vegan'])
     assert len(rows)==1
-    assert rows[0]['macro_deviations']['carbohydrate_g']==max(0,20-max(0,macros[1]))
+    assert rows[0]['macro_deviations']['carbohydrate_g']==max(0,20-macros[1])
 
 @pytest.mark.parametrize('calories',[0,-100,10])
 def test_exhausted_or_too_small_calorie_budget_never_forces_a_meal(calories):

@@ -34,7 +34,7 @@ test('independent adaptive portions retain correct quantities and deviations',as
   assert.ok(pair.nutrients.calories_kcal<=1100);
   assert.equal(pair.first.quantity,300*pair.first.food.portionScale);
   assert.equal(pair.second.quantity,400*pair.second.food.portionScale);
-  assert.match(macroDeviationText(pair.nutrients,r),/carbs over remaining/);
+  assert.match(macroDeviationText(pair.nutrients,r),/carbs over target after this option/);
 });
 
 test('protein and calories lead cold-start plans; hard calorie cap holds under conflicting targets',()=>{
@@ -42,4 +42,10 @@ test('protein and calories lead cold-start plans; hard calorie cap holds under c
   const plans=buildMealPairs([row('low',300,5,40,5),row('high',300,40,40,5),row('other',300,30,40,5)],r);
   assert.deepEqual(new Set([plans[0].first.candidate_id,plans[0].second.candidate_id]),new Set(['high','other']));
   assert.ok(plans.every(p=>p.nutrients.calories_kcal<=1100));
+});
+
+test('deviations include an already exceeded daily target',async()=>{
+  const {macroDeviationText}=await import('./coachPlans.js');
+  assert.equal(macroDeviationText({protein_g:10,carbohydrate_g:20,fat_g:5},{protein_g:-5,carbohydrate_g:-50,fat_g:-10}),
+    '15.0g protein over target after this option; 70.0g carbs over target after this option; 15.0g fat over target after this option');
 });

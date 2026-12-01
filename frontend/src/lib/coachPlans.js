@@ -8,8 +8,8 @@ export function nutritionLoss(n,r={}) {
 }
 export function macroDeviationText(n,r={}) {
   return [['protein_g','protein'],['carbohydrate_g','carbs'],['fat_g','fat']]
-    .filter(([k])=>r[k]!=null&&n[k]>Math.max(0,r[k])+.05)
-    .map(([k,label])=>`${(n[k]-Math.max(0,r[k])).toFixed(1)}g ${label} over remaining`).join('; ');
+    .filter(([k])=>r[k]!=null&&n[k]>r[k]+.05)
+    .map(([k,label])=>`${(n[k]-r[k]).toFixed(1)}g ${label} over target after this option`).join('; ');
 }
 export function buildMealPairs(rows,remaining={},selectedScale=1) {
   if(remaining.calories_kcal!=null&&remaining.calories_kcal<=0)return [];
