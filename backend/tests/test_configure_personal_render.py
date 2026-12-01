@@ -36,3 +36,11 @@ def test_direct_connection_failure_is_classified_without_raw_details():
         report=module.sanitized(psycopg.OperationalError(raw))
         assert report['category']==category
         assert 'private' not in str(report)
+
+def test_private_password_retries_short_and_mismatched_entries(capsys):
+    valid='synthetic-private-test-value-12345'
+    entries=iter(['short',valid,'mismatch',valid,valid])
+    assert module.private_new_password('Test password',ask=lambda _:next(entries))==valid
+    output=capsys.readouterr().out
+    assert 'too short' in output and 'entries differ' in output
+    assert valid not in output

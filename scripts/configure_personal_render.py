@@ -48,6 +48,18 @@ def sanitized(error):
 def require(condition,message):
     if not condition:raise GuardFailure(message)
 
+def private_new_password(label,*,ask=None):
+    ask=ask or getpass.getpass
+    while True:
+        value=ask(label+' (hidden; at least 24 characters): ')
+        if len(value)<24 or '\x00' in value:
+            print('Password is too short or contains an unsupported character. Retry only this password; no write has occurred.')
+            continue
+        if value!=ask('Repeat '+label.lower()+' (hidden): '):
+            print('The two entries differ. Retry only this password; no write has occurred.')
+            continue
+        return value
+
 def existing_publishable_key(path=None):
     """Reuse the already configured public frontend key; never read service secrets."""
     path=path or ROOT/'frontend/.env.local'
@@ -226,12 +238,8 @@ def finish_preferences():
     public=existing_publishable_key()
     require(bool(public),'Target-matched public frontend key is required.')
     reader=getpass.getpass('Existing recommendation-reader password (hidden): ')
-    preference=getpass.getpass('Preference-writer initial password (hidden; save in password manager): ')
-    require(len(preference)>=24 and preference==getpass.getpass('Repeat preference-writer password: '),
-            'Preference password must match and contain at least 24 characters.')
-    new_admin=getpass.getpass('New administrative database password (hidden; save in password manager): ')
-    require(len(new_admin)>=24 and new_admin==getpass.getpass('Repeat new administrative password: '),
-            'Administrative password must match and contain at least 24 characters.')
+    preference=private_new_password('Preference-writer initial password')
+    new_admin=private_new_password('New administrative database password')
     require(len({reader,preference,new_admin,admin['password']})==4,'Use distinct role passwords.')
     render_key=getpass.getpass('Render API key (hidden): ')
     account_passwords={email:getpass.getpass(email+' existing password (hidden): ')
