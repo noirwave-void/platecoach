@@ -134,6 +134,9 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
     def health():return {'status':'ok','mode':'synthetic-hosted-demo' if hosted_guard else 'synthetic-local-demo','hosted_connected':bool(hosted_guard)}
     @app.get('/demo/catalogue',dependencies=[Depends(local_only)])
     def catalogue():return JSONResponse({'foods':foods,'total':total,'complete':len(foods),'version':'usda-final-v1'})
+    if hosted_guard is None:
+        @app.get('/demo/storage',dependencies=[Depends(local_only)])
+        def storage():return {'personal_storage':'temporary','sample_storage':'temporary'}
     @app.get('/demo/recipes',dependencies=[Depends(local_only)])
     def recipes():return {'recipes':featured,'version':'measured-assemblies-v2','allergen_safety_verified':False}
     @app.get('/demo/session',dependencies=[Depends(local_only)])

@@ -43,6 +43,6 @@ export default function PersonalJourney({children}){
     }}><label className="field"><span>Email</span><input name="email" type="email" required autoComplete="email"/></label><label className="field"><span>Password</span><input name="password" type="password" minLength={register?12:undefined} required autoComplete={register?'new-password':'current-password'}/></label>{register&&<p className="panel-note">Use at least 12 characters. Email confirmation may be required.</p>}<button className="button button--primary" disabled={busy}>{busy?'Please wait…':register?'Create account & continue':'Sign in'}</button></form>
     {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     <button className="text-action" disabled={busy} onClick={()=>{setRegister(!register);setError('');setNotice('');}}>{register?'Already have an account? Sign in':'New to PlateCoach? Create account'}</button>
-    <p className="personal-boundary">Supabase secures your identity. Profile and tracking data use isolated temporary server storage and may reset after a restart. Your first sign-in opens fresh onboarding. Personal ML collection is disabled; try learning with synthetic data in the sample week.</p>
+    <p className="personal-boundary">Supabase secures your identity. Your account is separate from the temporary sample week. Your first sign-in opens fresh onboarding. Personal ML collection is disabled; try learning with synthetic data in the sample week.</p>
   </main></div>;
 }

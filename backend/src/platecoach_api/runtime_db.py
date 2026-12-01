@@ -38,7 +38,7 @@ def create_runtime_pool(purpose):
     if any(os.environ.get(k) for k in ('PGSERVICE','PGHOSTADDR','PGOPTIONS')):
         raise ValueError('Runtime connection indirection is prohibited.')
     ca_directory=None
-    pem=os.environ.get('PLATECOACH_DEMO_CA_PEM') if purpose=='demo' else None
+    pem=os.environ.get('PLATECOACH_DEMO_CA_PEM' if purpose=='demo' else 'PLATECOACH_NUTRITION_CA_PEM') if purpose in ('demo','nutrition') else None
     if pem:
         if len(pem)>262144 or 'PRIVATE KEY' in pem:raise ValueError('Only a public CA certificate bundle is accepted.')
         try:ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cadata=pem)

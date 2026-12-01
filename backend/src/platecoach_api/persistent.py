@@ -14,14 +14,15 @@ class Repository:
             cur.execute(query,params);return cur.fetchall() if cur.description else []
     def profile(self):return self.rows('select * from public.profiles where user_id=%s',(self.subject,))
     def save_profile(self,p):
-        return self.rows('''insert into public.profiles(user_id,age,height_cm,weight_kg,sex,activity_id,goal_id,
+        return self.rows('''insert into public.profiles(user_id,age,height_cm,weight_kg,sex,activity_id,goal_id,display_name,
           adult_eligibility_attested_at,adult_eligibility_attestation_version,time_zone)
-          values(%s,%s,%s,%s,%s,%s,%s,now(),%s,%s) on conflict(user_id) do update set
+          values(%s,%s,%s,%s,%s,%s,%s,%s,now(),%s,%s) on conflict(user_id) do update set
           age=excluded.age,height_cm=excluded.height_cm,weight_kg=excluded.weight_kg,sex=excluded.sex,
           activity_id=excluded.activity_id,goal_id=excluded.goal_id,time_zone=excluded.time_zone,
+          display_name=coalesce(excluded.display_name,profiles.display_name),
           adult_eligibility_attested_at=coalesce(profiles.adult_eligibility_attested_at,excluded.adult_eligibility_attested_at),
           adult_eligibility_attestation_version=coalesce(nullif(btrim(profiles.adult_eligibility_attestation_version),''),excluded.adult_eligibility_attestation_version),updated_at=now()
-          returning *''',(self.subject,p.age,p.height_cm,p.weight_kg,p.sex,p.activity_id,p.goal_id,p.attestation_version,p.time_zone))
+          returning *''',(self.subject,p.age,p.height_cm,p.weight_kg,p.sex,p.activity_id,p.goal_id,getattr(p,'name',None),p.attestation_version,p.time_zone))
     def goals(self,day):
         return self.rows('''select * from public.user_goal_versions where user_id=%s and effective_local_date<=%s
            order by effective_from desc limit 1''',(self.subject,day))

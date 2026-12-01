@@ -1,5 +1,7 @@
 # PlateCoach Documentation Changelog
 
+- 2026-12-01: Recorded personal-account persistence adapter, local PostgreSQL validation and pending hosted configuration.
+
 ## Flexible recommendation targets - 2026-12-01
 
 Live release evidence: application commits eab395f and 8d411aa pushed to fresh-main. Final Render deployment dep-dc74qb8m7kps73d8u8rg succeeded/Live (1m39s); Vercel JgH4rx8uCB9wEcZ4CgxYEE55Dx3V Ready on 8d411aa. Final full backend307 passed/43 opt-in skipped/3 existing warnings; frontend64 passed plus TypeScript and presentation-mode build. Two final live tests passed (60.31s), verifying all diets, exhausted macros, projected overruns after actual USDA intake exceeds targets, zero calories, unknown allergen denial, real converged learning with observed ranking changes, duplicate acknowledgements, session isolation and model reset. Actual live USDA rows through the pair planner produce 7/21 vegan single/pair options,11/55 vegetarian,14/91 eggetarian,18/153 unrestricted for the reported remaining vector. Leading vegan pair: tofu palak plus dal palak,1098.055 kcal,78.441g protein,159.753g carbs,21.593g fat; carbohydrate excess154.8g is disclosed rather than claiming an exact match. Existing assemblies suffice; no dataset expansion or fabricated nutrition.

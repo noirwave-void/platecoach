@@ -56,23 +56,24 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
   const [demoFoods,setDemoFoods]=useState([]);
   const [demoReady,setDemoReady]=useState(!PRESENTATION);
   const [sync,setSync]=useState("Connecting to local backend…");
+  const [personalDurable,setPersonalDurable]=useState(false);
   const [connectionError,setConnectionError]=useState("");
   const writes=useRef(Promise.resolve());
   useEffect(()=>{
     if (!PRESENTATION) return;
     let active=true;
-    Promise.all([request("catalogue"),request("session")]).then(([catalogue,saved])=>{
+    Promise.all([request("catalogue"),request("session"),request("storage")]).then(([catalogue,saved,storage])=>{
       if(!active)return;
-      setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal));setDemoReady(true);setSync(personal?"Saved · temporary account":DEMO_STORAGE_LABEL);
+      setPersonalDurable(storage.personal_storage==="postgres");setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...saved,dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal));setDemoReady(true);setSync(personal?(storage.personal_storage==="postgres"?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);
     }).catch(e=>{if(active)setConnectionError(e.message);});
     return ()=>{active=false;};
   },[]);
   useEffect(()=>{
     if(!PRESENTATION||!demoReady)return;
     setSync("Saving…");
-    writes.current=writes.current.catch(()=>{}).then(()=>request("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync(personal?"Saved · temporary account":DEMO_STORAGE_LABEL);setConnectionError("");});
+    writes.current=writes.current.catch(()=>{}).then(()=>request("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync(personal?(personalDurable?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);setConnectionError("");});
     writes.current.catch(e=>{setConnectionError(e.message);setSync("Save pending · retry a change");});
-  },[session,demoReady]);
+  },[session,demoReady,personalDurable]);
 
   const [view, setView] = useState("home");
   const [profileEditor,setProfileEditor]=useState(null);
