@@ -56,6 +56,19 @@ def sanitized(error):
 def require(condition,message):
     if not condition:raise GuardFailure(message)
 
+def existing_publishable_key(path=None):
+    """Reuse the already configured public frontend key; never read service secrets."""
+    path=path or ROOT/'frontend/.env.local'
+    values={}
+    if path.is_file():
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if '=' in line and not line.lstrip().startswith('#'):
+                name,value=line.split('=',1)
+                values[name.strip()]=value.strip().strip('"\'')
+    if values.get('VITE_SUPABASE_URL')!=f'https://{TARGET}.supabase.co':return None
+    key=values.get('VITE_SUPABASE_PUBLISHABLE_KEY','')
+    return key if key.startswith('sb_publishable_') and '\n' not in key else None
+
 def main():
     at('local migration hash and interactive terminal')
     require(sys.stdin.isatty(),'Run in an interactive PowerShell terminal.')
@@ -70,8 +83,15 @@ def main():
     at('private existing runtime credential input')
     password=getpass.getpass('Existing platecoach_nutrition_writer password (hidden): ')
     require(bool(password),'Existing runtime password required; no rotation performed.')
-    publishable=getpass.getpass('Existing Supabase publishable key (hidden): ')
-    require(publishable.startswith('sb_publishable_'),'Expected a Supabase publishable key.')
+    publishable=os.getenv('SUPABASE_PUBLISHABLE_KEY') or existing_publishable_key()
+    if publishable and publishable.startswith('sb_publishable_'):
+        print('Reusing the configured public frontend key for the verified target; key value hidden.')
+    else:
+        for attempt in range(3):
+            publishable=getpass.getpass('Supabase publishable key VALUE (sb_publishable_…, hidden): ').strip().strip('"\'')
+            if publishable.startswith('sb_publishable_'):break
+            print('Enter the publishable key value from the target project, not its name, URL, anon JWT or database password.')
+        require(publishable.startswith('sb_publishable_'),'Expected the target Supabase publishable key value.')
     api_key=getpass.getpass('Render API key VALUE (hidden): ')
     require(bool(api_key) and '\n' not in api_key,'Render API key required.')
     headers={'Authorization':'Bearer '+api_key,'Content-Type':'application/json'}
