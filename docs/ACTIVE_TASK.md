@@ -1,5 +1,7 @@
 # Active Task — PlateCoach
 
+2026-12-01 personal A/B follow-up: restored consent hydration, actual response-count progress and optional continuation; hosted provider now reuses measured ingredient-reviewed USDA assemblies. Render read-only environment inspection confirmed nutrition URL/CA present but preference-writer and recommendation-reader URLs absent. Existing CA is reused for both restricted pools. 19 focused backend tests and frontend build passed. Two-account hosted verification awaits only existing missing secrets/test-account sign-in; no new pilot, migration, model research or blanket enrollment.
+
 ## Focused UI and refresh stability — 2026-12-01
 
 Closed food suggestions explicitly after selection/add; arbitrary quantities and inline meal-item edits reuse existing validation and nutrition calculations. Added defensive session hydration, optional storage-capability lookup and React recovery UI. Reconnected personal preference controls to existing authenticated v1 routes and restricted-pool lifecycle; server enrollment/consent gates remain mandatory. Focused hydration and temporary-session tests plus production build passed. Hosted preference credentials/enrollment and live deployment remain unverified.

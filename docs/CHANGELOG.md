@@ -1,5 +1,7 @@
 # PlateCoach Documentation Changelog
 
+- 2026-12-01: Recorded focused personal A/B learning fixes and actual missing Render secrets.
+
 - 2026-12-01: Recorded food-search, refresh recovery and gated preference API integration.
 
 - 2026-12-01: Recorded guarded personal Render configuration failure reporting and local restart test.

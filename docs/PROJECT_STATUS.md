@@ -1,5 +1,7 @@
 # PlateCoach Project Status
 
+Personal A/B (2026-12-01): implementation corrected; 19 focused tests/build passed. Hosted verification blocked by absent preference-writer/recommendation-reader Render secrets and test sign-in. Owner has authorized synthetic choices on the two existing dedicated accounts.
+
 2026-12-01: Focused UI/refresh fixes implemented locally. Personal preference UI reaches existing authenticated APIs with enrollment gates preserved; hosted runtime configuration, live rollout and learned-state restart proof remain pending.
 
 2026-12-01: Personal-account repository adapter implemented and locally tested (PG17; full backend 308 passed / 44 skipped). Hosted migration and restricted Render secrets are pending private owner configuration. Sample storage remains temporary; no hosted write or live persistence claim yet.

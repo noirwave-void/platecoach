@@ -72,6 +72,7 @@ class PreferenceService:
         with self.repository.transaction(subject):
             state = self.repository.get(subject)
             return {'version':state.version, 'directional_support':(state.model or {}).get('directional_support',0),
+                    'responses':len(state.events),
                     'mode':self.mode, 'authorized':bool(self.grant(subject)), 'consent_accepted':bool(state.consent_receipt), 'feature_version':state.feature_version}
 
     def reset(self, subject):

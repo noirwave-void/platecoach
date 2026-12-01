@@ -27,7 +27,11 @@ def test_hosted_composition_reuses_candidate_repository_and_defaults_disabled(mo
     pools={'preferences':Pool(),'recommendation':Pool()}
     service=hosted.create_preference_service(pools)
     assert service.mode=='disabled'
-    assert service.provider(subject,object())==(['fixture'],{'targets':None})
+    candidates,context=service.provider(subject,object())
+    assert context=={'targets':None}
+    assert len(candidates)==18
+    assert any('vegan' in c.dietary_tags for c in candidates)
+    assert all(c.food.source_version=='usda-final-v1' for c in candidates)
     assert captured==[subject]
     assert service.repository.connection_factory.__self__ is pools['preferences']
 
