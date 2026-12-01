@@ -4,6 +4,7 @@ Does not rotate passwords, replay migrations, ingest foods or alter sample stora
 """
 import getpass
 import hashlib
+import logging
 import os
 from pathlib import Path
 import sys
@@ -57,6 +58,7 @@ def main():
                           sslmode='verify-full',sslrootcert=ca_path or 'system')
     previous=os.environ.get('PLATECOACH_NUTRITION_DATABASE_URL')
     previous_pem=os.environ.get('PLATECOACH_NUTRITION_CA_PEM')
+    pool_log=logging.getLogger('psycopg.pool');was_disabled=pool_log.disabled;pool_log.disabled=True
     try:
         os.environ['PLATECOACH_NUTRITION_DATABASE_URL']=runtime
         if ca_pem:os.environ['PLATECOACH_NUTRITION_CA_PEM']=ca_pem
@@ -72,6 +74,7 @@ def main():
         else:os.environ['PLATECOACH_NUTRITION_DATABASE_URL']=previous
         if previous_pem is None:os.environ.pop('PLATECOACH_NUTRITION_CA_PEM',None)
         else:os.environ['PLATECOACH_NUTRITION_CA_PEM']=previous_pem
+        pool_log.disabled=was_disabled
     with psycopg.connect(**admin,autocommit=True) as db:
         with db.transaction():
             db.execute('set transaction read only')
