@@ -110,6 +110,17 @@ def main():
     ca_pem=Path(ca_path).read_text(encoding='ascii') if ca_path else None
     runtime=make_conninfo(host=host,port=port,dbname='postgres',user=user,password=password,
                           sslmode='verify-full',sslrootcert=ca_path or 'system')
+    at('restricted nutrition-writer direct TLS and authentication')
+    with psycopg.connect(runtime,autocommit=True,connect_timeout=15) as direct:
+        row=direct.execute('''select current_user,rolsuper,rolbypassrls,rolinherit,
+            rolcreaterole,rolcreatedb,rolreplication,
+            (exists(select 1 from pg_class where relowner=r.oid)
+             or exists(select 1 from pg_proc where proowner=r.oid)
+             or exists(select 1 from pg_namespace where nspowner=r.oid)),
+            exists(select 1 from pg_auth_members where member=r.oid)
+            from pg_roles r where rolname=current_user''').fetchone()
+        require(row and row[0]=='platecoach_nutrition_writer' and not any(row[1:]),
+                'Restricted runtime identity or effective privileges differ from the reviewed role.')
     previous=os.environ.get('PLATECOACH_NUTRITION_DATABASE_URL')
     previous_pem=os.environ.get('PLATECOACH_NUTRITION_CA_PEM')
     pool_log=logging.getLogger('psycopg.pool');was_disabled=pool_log.disabled;pool_log.disabled=True

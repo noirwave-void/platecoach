@@ -27,3 +27,12 @@ def test_existing_public_frontend_key_is_reused_only_for_target(tmp_path):
     assert module.existing_publishable_key(path)=='sb_publishable_local_fixture'
     path.write_text(path.read_text().replace('ublmaovyouwryajqrnwx','wrongproject'))
     assert module.existing_publishable_key(path) is None
+
+def test_direct_connection_failure_is_classified_without_raw_details():
+    module.at('restricted nutrition-writer direct TLS and authentication')
+    for raw,category in (('password authentication failed for private role','password_authentication_failed'),
+                         ('certificate verify failed at private host','certificate_verification_failed'),
+                         ('connection timeout expired at private host','connection_timeout')):
+        report=module.sanitized(psycopg.OperationalError(raw))
+        assert report['category']==category
+        assert 'private' not in str(report)

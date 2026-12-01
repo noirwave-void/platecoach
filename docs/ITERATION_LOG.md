@@ -1,6 +1,6 @@
 # PlateCoach Iteration Log
 
-2026-12-01 — Configurator follow-up: replaced generic stop with stage-specific sanitized errors, preserved ledger/secret-transfer resumability and added a local PostgreSQL pool-restart assertion. Sanitized owner rerun then showed an invalid publishable-key value. Reused the existing target-matched public frontend key automatically and tested the guarded lookup. Hosted credential access is still required for deployment and live verification.
+2026-12-01 — Configurator follow-up: stage-specific sanitized errors and safe rerun logic exposed an invalid publishable-key entry; reused the target-matched frontend public key. A subsequent pool error had no SQLSTATE, so a read-only direct TLS/auth/role probe was added to expose a safe underlying category. Local classifier tests and PostgreSQL pool restart passed. Hosted credential access remains required.
 
 2026-12-01 — Personal persistence: added restricted nutrition adapter, existing-table owner REST mapping, additive client-meal-ID/display-name migration, secure Render configuration step, frontend restoration/status updates. Local PG17 owner/snapshot/idempotency/rollback test passed; backend 308 passed / 44 skipped; frontend build passed. Hosted execution awaits private credentials.
 
