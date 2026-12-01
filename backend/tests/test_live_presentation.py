@@ -155,10 +155,19 @@ def test_live_flexible_macro_constraints():
         report[pattern]=count
     state['targets'].update(proteinG=0,carbohydrateG=0,fatG=0);call('PUT','/demo/session',state)
     assert call('POST','/demo/coach',body)['recommendations']
+    # Real USDA observations make consumed macros exceed zero targets.
+    ingredient=call('GET','/demo/recipes')['recipes'][0]['recipeIngredients'][0]['food']
+    state['meals']=[{'localDate':'2026-12-01','items':[{'quantity':100,'basisAmount':100,'nutrition':ingredient['nutrition']}]}]
+    call('PUT','/demo/session',state)
+    exceeded=call('POST','/demo/coach',body)
+    assert exceeded['recommendations']
+    for row in exceeded['recommendations']:
+        for nutrient,source in [('protein_g','protein'),('carbohydrate_g','carbohydrates'),('fat_g','fat')]:
+            assert row['macro_deviations'][nutrient]==pytest.approx(row['nutrients'][nutrient]+ingredient['nutrition'][source])
     state['targets']['calorieTarget']=0;call('PUT','/demo/session',state)
     exhausted=call('POST','/demo/coach',body)
     assert not exhausted['recommendations'] and not exhausted['presentation']
     state['targets']['calorieTarget']=1100;state['excludedAllergens']=['soy'];call('PUT','/demo/session',state)
     assert not call('POST','/demo/coach',body)['recommendations']
     call('DELETE','/demo/model');call('PUT','/demo/session',{'dietaryPattern':'vegan','meals':[]})
-    print(json.dumps({'live_flexible_macros':report,'zero_macros_return_meals':True,'zero_calories_stop':True,'unknown_allergen_denied':True}))
+    print(json.dumps({'live_flexible_macros':report,'zero_macros_return_meals':True,'projected_exceeded_targets_verified':True,'zero_calories_stop':True,'unknown_allergen_denied':True}))
