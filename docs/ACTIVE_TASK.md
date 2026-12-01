@@ -2,6 +2,8 @@
 
 ## Personal-account persistence adapter — 2026-12-01
 
+Follow-up: owner-run hosted configurator returned only a generic stop, so its exact prior failure stage is unrecoverable from that output. Added stage-specific sanitized failure categories and safe rerun behavior; local PG17 restart recovery and focused configurator tests passed. Hosted completion still requires private credential input and live verification.
+
 Implemented owner-scoped Supabase profile, goal-version, custom food and USDA meal-snapshot persistence in the presentation API; sample sessions remain temporary. Weight, workout and dietary preferences use authenticated owner-scoped PostgREST. Local PG17 adapter test and backend suite passed (308 passed, 44 opt-in skips); frontend build passed. The additive display-name/meal-ID migration and restricted Render runtime configuration remain unapplied pending private credential input; no hosted state was changed. Next: run the single interactive configuration, verify live account restart/ownership and frontend behavior, then deploy.
 
 ## Flexible recommendation targets - 2026-12-01

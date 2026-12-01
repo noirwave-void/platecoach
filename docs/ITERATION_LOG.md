@@ -1,5 +1,7 @@
 # PlateCoach Iteration Log
 
+2026-12-01 — Configurator follow-up: replaced generic stop with stage-specific sanitized errors, preserved ledger/secret-transfer resumability and added a local PostgreSQL pool-restart assertion. Focused tests passed. Previous generic stop did not record a stage; hosted credential access is required for exact reconciliation and live verification.
+
 2026-12-01 — Personal persistence: added restricted nutrition adapter, existing-table owner REST mapping, additive client-meal-ID/display-name migration, secure Render configuration step, frontend restoration/status updates. Local PG17 owner/snapshot/idempotency/rollback test passed; backend 308 passed / 44 skipped; frontend build passed. Hosted execution awaits private credentials.
 
 ## Flexible recommendation targets - 2026-12-01

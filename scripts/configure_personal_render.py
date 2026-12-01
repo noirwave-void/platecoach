@@ -4,10 +4,12 @@ Does not rotate passwords, replay migrations, ingest foods or alter sample stora
 """
 import getpass
 import hashlib
+import json
 import logging
 import os
 from pathlib import Path
 import sys
+import time
 
 import psycopg
 from psycopg.conninfo import make_conninfo
@@ -23,19 +25,49 @@ VERSION='202612010001'
 SERVICE='srv-dc6kr2navr4c73bjhg90'
 TARGET='ublmaovyouwryajqrnwx'
 MIGRATION_SHA='8d9009e8403778d9774d504c44d9adbde26186f1c0dd8d20b997af0386d43c1f'
+STAGE='startup'
+class GuardFailure(RuntimeError):pass
+
+def at(name):
+    global STAGE
+    STAGE=name
+    print('Checking '+name+'…',flush=True)
+
+def sanitized(error):
+    if isinstance(error,GuardFailure):return {'stage':STAGE,'category':'guard_rejected','detail':str(error)}
+    if isinstance(error,psycopg.Error):
+        state=getattr(error,'sqlstate',None)
+        lower=str(error).lower()
+        if state=='42501':category='database_permission_denied'
+        elif state=='28P01' or 'password authentication failed' in lower:category='password_authentication_failed'
+        elif 'certificate verify failed' in lower or 'certificate verification failed' in lower:category='certificate_verification_failed'
+        elif 'connection timeout' in lower or 'timed out' in lower:category='connection_timeout'
+        elif 'could not translate host name' in lower or 'name resolution' in lower:category='dns_resolution_failed'
+        elif 'connection refused' in lower:category='tcp_connection_refused'
+        elif 'no password supplied' in lower:category='missing_password'
+        elif state in ('23505','42701'):category='database_conflict'
+        else:category='database_error'
+        return {'stage':STAGE,'category':category,'sqlstate':state}
+    if isinstance(error,requests.Timeout):return {'stage':STAGE,'category':'http_timeout'}
+    if isinstance(error,requests.RequestException):return {'stage':STAGE,'category':'http_connection_error'}
+    if isinstance(error,ValueError):return {'stage':STAGE,'category':'invalid_local_configuration'}
+    return {'stage':STAGE,'category':'unexpected_error','type':type(error).__name__}
 
 def require(condition,message):
-    if not condition:raise RuntimeError(message)
+    if not condition:raise GuardFailure(message)
 
 def main():
+    at('local migration hash and interactive terminal')
     require(sys.stdin.isatty(),'Run in an interactive PowerShell terminal.')
     sql_path=ROOT/'supabase/migrations'/FILE
     body=sql_path.read_text(encoding='utf-8-sig')
     digest=hashlib.sha256(sql_path.read_bytes()).hexdigest()
     require(digest==MIGRATION_SHA,'The reviewed personal adapter migration has changed.')
+    at('private migration connection input')
     admin=deploy.read_migration_connection()
     host=admin['host'];port=admin.get('port','5432')
     user='platecoach_nutrition_writer' if host==f'db.{TARGET}.supabase.co' else f'platecoach_nutrition_writer.{TARGET}'
+    at('private existing runtime credential input')
     password=getpass.getpass('Existing platecoach_nutrition_writer password (hidden): ')
     require(bool(password),'Existing runtime password required; no rotation performed.')
     publishable=getpass.getpass('Existing Supabase publishable key (hidden): ')
@@ -44,8 +76,9 @@ def main():
     require(bool(api_key) and '\n' not in api_key,'Render API key required.')
     headers={'Authorization':'Bearer '+api_key,'Content-Type':'application/json'}
     api='https://api.render.com/v1/services/'+SERVICE
+    at('read-only Render service identity and free plan')
     response=requests.get(api,headers=headers,timeout=25,allow_redirects=False)
-    require(response.status_code==200,'Read-only Render service lookup failed.')
+    require(response.status_code==200,'Render service lookup returned HTTP '+str(response.status_code)+'.')
     service=response.json()
     require(service.get('id')==SERVICE and service.get('name')=='platecoach-api'
         and service.get('serviceDetails',{}).get('plan')=='free'
@@ -53,6 +86,7 @@ def main():
         and service.get('repo','').removesuffix('.git')=='https://github.com/noirwave-void/platecoach',
         'Render service identity, branch, source or free plan differs.')
     ca_path=os.getenv('PLATECOACH_MIGRATION_CA_FILE')
+    at('trusted local CA configuration')
     ca_pem=Path(ca_path).read_text(encoding='ascii') if ca_path else None
     runtime=make_conninfo(host=host,port=port,dbname='postgres',user=user,password=password,
                           sslmode='verify-full',sslrootcert=ca_path or 'system')
@@ -60,6 +94,7 @@ def main():
     previous_pem=os.environ.get('PLATECOACH_NUTRITION_CA_PEM')
     pool_log=logging.getLogger('psycopg.pool');was_disabled=pool_log.disabled;pool_log.disabled=True
     try:
+        at('restricted nutrition-writer connection and identity')
         os.environ['PLATECOACH_NUTRITION_DATABASE_URL']=runtime
         if ca_pem:os.environ['PLATECOACH_NUTRITION_CA_PEM']=ca_pem
         pool=create_runtime_pool('nutrition')
@@ -75,6 +110,7 @@ def main():
         if previous_pem is None:os.environ.pop('PLATECOACH_NUTRITION_CA_PEM',None)
         else:os.environ['PLATECOACH_NUTRITION_CA_PEM']=previous_pem
         pool_log.disabled=was_disabled
+    at('read-only hosted schema and migration reconciliation')
     with psycopg.connect(**admin,autocommit=True) as db:
         with db.transaction():
             db.execute('set transaction read only')
@@ -91,9 +127,11 @@ def main():
             require(db.execute("select relrowsecurity from pg_class where oid='public.meals'::regclass").fetchone()[0],
                 'Meal RLS is disabled.')
     if not recorded:
+        at('explicit additive migration authorization')
         print('One additive profile field and meal-ID column grant are required. No earlier migration is replayed.')
         phrase=f'GRANT PERSONAL MEAL IDS {TARGET}'
         require(input('Type '+phrase+': ').strip()==phrase,'Confirmation was not entered; no hosted write.')
+        at('atomic additive migration and tracking')
         with psycopg.connect(**admin,autocommit=True) as db:
             with db.transaction():
                 require(not db.execute('select 1 from platecoach_migrations.applied where version=%s',(VERSION,)).fetchone(),
@@ -113,14 +151,26 @@ def main():
             'PLATECOACH_SUPABASE_PUBLISHABLE_KEY':publishable}
     if ca_pem:values['PLATECOACH_NUTRITION_CA_PEM']=ca_pem
     for name,value in values.items():
+        at('Render restricted secret transfer: '+name)
         response=requests.put(api+'/env-vars/'+name,headers=headers,json={'value':value},timeout=30)
-        require(response.status_code==200,'Render secret update failed for '+name+'. Reuse existing passwords on retry.')
+        require(response.status_code==200,'Render rejected this secret update with HTTP '+str(response.status_code)+'. Reuse existing passwords on retry.')
+    at('free Render deploy request')
     response=requests.post(api+'/deploys',headers=headers,json={'clearCache':'do_not_clear'},timeout=30)
-    require(response.status_code in (200,201),'Free Render deploy request failed; retry with existing passwords.')
+    require(response.status_code in (200,201),'Free Render deploy request returned HTTP '+str(response.status_code)+'. Retry with existing passwords.')
     print('Restricted personal runtime configured on the existing free Render service. Deployment requested.')
+    at('live personal-storage health verification')
+    for attempt in range(18):
+        try:
+            health=requests.get('https://platecoach-api.onrender.com/health/live',timeout=20,allow_redirects=False)
+            if health.status_code==200 and health.json().get('personal_storage')=='postgres':
+                print('Live backend reports PostgreSQL personal storage. Sample storage remains temporary.')
+                return
+        except (requests.RequestException,ValueError):pass
+        time.sleep(10)
+    raise GuardFailure('Deploy was requested, but the live backend did not report PostgreSQL personal storage within the verification window.')
 
 if __name__=='__main__':
     try:main()
-    except Exception:
-        print('STOP: Personal runtime configuration failed. Credential/server details suppressed. No password was rotated.',file=sys.stderr)
+    except Exception as error:
+        print('STOP: '+json.dumps(sanitized(error),sort_keys=True)+'. No password was rotated; rerun to reconcile committed steps.',file=sys.stderr)
         raise SystemExit(2)

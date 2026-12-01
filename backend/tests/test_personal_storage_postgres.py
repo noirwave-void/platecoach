@@ -91,3 +91,8 @@ def test_owner_snapshots_idempotency_rollback_and_restart(database):
     active[0]=VerifiedIdentity(users[1]);assert store.read('session') is None
     active[0]=VerifiedIdentity(users[0]);assert store.read('session')['meals'][0]['id']==meal_id
     pool.close()
+    restarted_pool=ConnectionPool(dsn,kwargs={'autocommit':True},min_size=0,max_size=1,configure=configure,open=True)
+    try:
+        restarted=PersonalSessionStore(restarted_pool,lambda:VerifiedIdentity(users[0]))
+        assert restarted.read('session')['meals'][0]['id']==meal_id
+    finally:restarted_pool.close()
