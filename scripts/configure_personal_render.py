@@ -17,6 +17,7 @@ import requests
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import deploy_supabase_schema as deploy
+from diagnose_supabase_connection import safe_error
 from platecoach_api.runtime_db import create_runtime_pool
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -36,18 +37,7 @@ def at(name):
 def sanitized(error):
     if isinstance(error,GuardFailure):return {'stage':STAGE,'category':'guard_rejected','detail':str(error)}
     if isinstance(error,psycopg.Error):
-        state=getattr(error,'sqlstate',None)
-        lower=str(error).lower()
-        if state=='42501':category='database_permission_denied'
-        elif state=='28P01' or 'password authentication failed' in lower:category='password_authentication_failed'
-        elif 'certificate verify failed' in lower or 'certificate verification failed' in lower:category='certificate_verification_failed'
-        elif 'connection timeout' in lower or 'timed out' in lower:category='connection_timeout'
-        elif 'could not translate host name' in lower or 'name resolution' in lower:category='dns_resolution_failed'
-        elif 'connection refused' in lower:category='tcp_connection_refused'
-        elif 'no password supplied' in lower:category='missing_password'
-        elif state in ('23505','42701'):category='database_conflict'
-        else:category='database_error'
-        return {'stage':STAGE,'category':category,'sqlstate':state}
+        return {'stage':STAGE,**safe_error(error)}
     if isinstance(error,requests.Timeout):return {'stage':STAGE,'category':'http_timeout'}
     if isinstance(error,requests.RequestException):return {'stage':STAGE,'category':'http_connection_error'}
     if isinstance(error,ValueError):return {'stage':STAGE,'category':'invalid_local_configuration'}

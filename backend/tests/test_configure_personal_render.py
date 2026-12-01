@@ -14,7 +14,7 @@ def test_sanitized_failure_stage_and_categories():
     secret='postgresql://secret:password@private-host/postgres'
     for error,category in ((ValueError(secret),'invalid_local_configuration'),
             (RuntimeError(secret),'unexpected_error'),
-            (requests.Timeout(secret),'http_timeout'),(psycopg.OperationalError(secret),'database_error')):
+            (requests.Timeout(secret),'http_timeout'),(psycopg.OperationalError(secret),'unclassified_error')):
         report=module.sanitized(error)
         assert report['stage']=='restricted nutrition-writer connection and identity'
         assert report['category']==category

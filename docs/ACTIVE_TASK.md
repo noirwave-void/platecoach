@@ -2,7 +2,7 @@
 
 ## Personal-account persistence adapter — 2026-12-01
 
-Follow-up: sanitized rerun identified the publishable-key input blocker and target-matched public key reuse resolved it. The next stop was a generic pool error at restricted nutrition-writer connection. A read-only direct TLS/auth/role probe now runs first and classifies its underlying failure without emitting raw details. Hosted completion still requires private credential input and live verification.
+Follow-up: target-matched public key reuse resolved the input blocker. The restricted nutrition-writer connection still failed without SQLSTATE. The configurator now reuses the existing safe PostgreSQL classifier, including chained driver causes, for its read-only direct probe. Hosted completion still requires private credential input and live verification.
 
 Implemented owner-scoped Supabase profile, goal-version, custom food and USDA meal-snapshot persistence in the presentation API; sample sessions remain temporary. Weight, workout and dietary preferences use authenticated owner-scoped PostgREST. Local PG17 adapter test and backend suite passed (308 passed, 44 opt-in skips); frontend build passed. The additive display-name/meal-ID migration and restricted Render runtime configuration remain unapplied pending private credential input; no hosted state was changed. Next: run the single interactive configuration, verify live account restart/ownership and frontend behavior, then deploy.
 
