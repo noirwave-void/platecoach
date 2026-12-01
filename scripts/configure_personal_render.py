@@ -21,6 +21,7 @@ FILE='202612010001_personal_meal_client_identity.sql'
 VERSION='202612010001'
 SERVICE='srv-dc6kr2navr4c73bjhg90'
 TARGET='ublmaovyouwryajqrnwx'
+MIGRATION_SHA='8d9009e8403778d9774d504c44d9adbde26186f1c0dd8d20b997af0386d43c1f'
 
 def require(condition,message):
     if not condition:raise RuntimeError(message)
@@ -30,6 +31,7 @@ def main():
     sql_path=ROOT/'supabase/migrations'/FILE
     body=sql_path.read_text(encoding='utf-8-sig')
     digest=hashlib.sha256(sql_path.read_bytes()).hexdigest()
+    require(digest==MIGRATION_SHA,'The reviewed personal adapter migration has changed.')
     admin=deploy.read_migration_connection()
     host=admin['host'];port=admin.get('port','5432')
     user='platecoach_nutrition_writer' if host==f'db.{TARGET}.supabase.co' else f'platecoach_nutrition_writer.{TARGET}'
@@ -74,8 +76,10 @@ def main():
         with db.transaction():
             db.execute('set transaction read only')
             require(170000<=db.info.server_version<180000,'PostgreSQL 17 required.')
-            require(db.execute('select target_ref from platecoach_migrations.deployment where singleton').fetchone()[0]==TARGET,
+            deployment=db.execute('select target_ref,schema_sha256 from platecoach_migrations.deployment where singleton').fetchone()
+            require(deployment and deployment[0]==TARGET,
                 'Hosted target identity differs.')
+            deploy.reconcile_fingerprint(db,deployment[1],deploy.schema_state(db))
             recorded=db.execute('select name,sha256 from platecoach_migrations.applied where version=%s',(VERSION,)).fetchone()
             has_grant=db.execute("select has_column_privilege('platecoach_nutrition_writer','public.meals','id','INSERT')").fetchone()[0]
             has_name=db.execute("select exists(select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='display_name')").fetchone()[0]
