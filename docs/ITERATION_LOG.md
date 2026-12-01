@@ -1,5 +1,7 @@
 # PlateCoach Iteration Log
 
+Live evidence for f616db5: Vercel production Ready; Render startup complete/service live. Public browser: food selection hid listbox (count 0), arbitrary 137.5 g showed 501.9 kcal, inline 200 g showed 730 kcal. Cancelled test draft; refresh restored synthetic profile/targets/logs. Personal browser signed out; no personal ML enrollment/credential verification claimed.
+
 2026-12-01 — Focused stability: dropdown close state, safe partial-session hydration, optional capability endpoint, React recovery boundary, duplicate preference-action guard and production v1 route integration. Hydration test passed; ephemeral account/demo tests 3 passed; frontend build passed. Existing quantity editing preserved. No hosted credential or beta gate bypass.
 
 2026-12-01 — Configurator follow-up: invalid publishable-key entry resolved through target-matched frontend key reuse. Restricted nutrition-writer direct connection still returned no SQLSTATE; reused the existing safe PostgreSQL classifier for chained driver causes. Local classifier tests and PostgreSQL pool restart passed. Hosted credential access remains required.
