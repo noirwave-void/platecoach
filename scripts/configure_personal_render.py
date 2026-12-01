@@ -212,8 +212,94 @@ def main():
         time.sleep(10)
     raise GuardFailure('Deploy was requested, but the live backend did not report PostgreSQL personal storage within the verification window.')
 
+def finish_preferences():
+    """One owner-run private handoff; reuse all existing resources and passwords."""
+    from psycopg import sql
+    from platecoach_api.auth import VerifiedIdentity
+    from platecoach_api.postgres_preferences import PostgresPreferences
+    from platecoach_api.preferences import Grant
+    from contextlib import contextmanager
+    from uuid import UUID
+    at('private existing credentials and authorized administrative rotation')
+    require(sys.stdin.isatty(),'Use an interactive PowerShell terminal.')
+    admin=resolve_existing_endpoint(deploy.read_migration_connection())
+    public=existing_publishable_key()
+    require(bool(public),'Target-matched public frontend key is required.')
+    reader=getpass.getpass('Existing recommendation-reader password (hidden): ')
+    preference=getpass.getpass('Preference-writer initial password (hidden; save in password manager): ')
+    require(len(preference)>=24 and preference==getpass.getpass('Repeat preference-writer password: '),
+            'Preference password must match and contain at least 24 characters.')
+    new_admin=getpass.getpass('New administrative database password (hidden; save in password manager): ')
+    require(len(new_admin)>=24 and new_admin==getpass.getpass('Repeat new administrative password: '),
+            'Administrative password must match and contain at least 24 characters.')
+    require(len({reader,preference,new_admin,admin['password']})==4,'Use distinct role passwords.')
+    render_key=getpass.getpass('Render API key (hidden): ')
+    account_passwords={email:getpass.getpass(email+' existing password (hidden): ')
+        for email in ('test1@platecoach.com','test2@platecoach.com')}
+    api='https://api.render.com/v1/services/'+SERVICE
+    headers={'Authorization':'Bearer '+render_key,'Content-Type':'application/json'}
+    at('read-only existing free Render service verification')
+    response=requests.get(api,headers=headers,timeout=30)
+    require(response.status_code==200,'Render service lookup failed; HTTP '+str(response.status_code))
+    service=response.json()
+    require(service.get('id')==SERVICE and service.get('name')=='platecoach-api'
+        and service.get('serviceDetails',{}).get('plan')=='free','Target free service differs.')
+    migrations=deploy.load_migrations(approved_only=True)
+    at('exact committed history and schema reconciliation')
+    with psycopg.connect(**admin,autocommit=True) as db:
+        with db.transaction():
+            db.execute('set transaction read only')
+            applied=deploy.committed_runtime_baseline(db,migrations,preferences=True)
+        at('atomic pinned preference migration and restricted login')
+        if not applied:deploy.deploy_preferences(db,migrations,preference)
+        at('authorized administrative password rotation')
+        with db.transaction():
+            verifier=db.pgconn.encrypt_password(new_admin.encode(),b'postgres',b'scram-sha-256').decode()
+            db.execute(sql.SQL('alter role postgres password {}').format(sql.Literal(verifier)))
+    admin['password']=new_admin
+    with psycopg.connect(**admin,autocommit=True) as db:
+        db.execute('select 1')
+    params={k:admin[k] for k in ('host','port','dbname','sslrootcert') if k in admin}
+    def connection(role,password,render=False):
+        values=dict(params,user=role if admin['host']==f'db.{TARGET}.supabase.co' else role+'.'+TARGET,
+                    password=password,sslmode='verify-full',connect_timeout='15')
+        if render:values['sslrootcert']='system'
+        return make_conninfo(**values)
+    pref_dsn=connection('platecoach_preference_writer',preference)
+    at('restricted preference and recommendation identities')
+    for role,password in (('platecoach_preference_writer',preference),('platecoach_recommendation_reader',reader)):
+        with psycopg.connect(connection(role,password),autocommit=True) as db:
+            row=db.execute('select current_user,rolsuper,rolbypassrls,rolcreaterole,rolcreatedb from pg_roles where rolname=current_user').fetchone()
+            require(row[0]==role and not any(row[1:]),'Restricted runtime role check failed.')
+    at('authenticate two existing dedicated synthetic accounts')
+    subjects=[]
+    for email,password in account_passwords.items():
+        response=requests.post(f'https://{TARGET}.supabase.co/auth/v1/token?grant_type=password',
+            headers={'apikey':public},json={'email':email,'password':password},timeout=25)
+        require(response.status_code==200,'Dedicated test-account authentication failed for '+email+'; HTTP '+str(response.status_code))
+        subjects.append(UUID(response.json()['user']['id']))
+    require(len(set(subjects))==2,'Two distinct test accounts required.')
+    @contextmanager
+    def factory():
+        with psycopg.connect(pref_dsn,autocommit=True) as db:yield db
+    repository=PostgresPreferences(factory)
+    for subject in subjects:
+        if repository.read_grant(subject) is None:
+            repository.set_grant(subject,Grant('owner-authorized-synthetic-account-verification',True))
+    at('merge only preference runtime settings into existing Render service')
+    values={'PLATECOACH_PREFERENCE_DATABASE_URL':connection('platecoach_preference_writer',preference,True),
+            'PLATECOACH_RECOMMENDATION_DATABASE_URL':connection('platecoach_recommendation_reader',reader,True),
+            'PLATECOACH_PREFERENCE_MODE':'experimental_beta'}
+    for key,value in values.items():
+        response=requests.put(api+'/env-vars/'+key,headers=headers,json={'value':value},timeout=30)
+        require(response.status_code==200,'Render setting update failed for '+key+'; HTTP '+str(response.status_code))
+    at('deploy existing free backend')
+    response=requests.post(api+'/deploys',headers=headers,json={'clearCache':'do_not_clear'},timeout=30)
+    require(response.status_code in (200,201),'Render deploy request failed.')
+    print('Preference migration/login verified; administrative password rotated; existing nutrition/reader passwords preserved. Deployment requested. Test-account authorization stored; UI consent still required.')
+
 if __name__=='__main__':
-    try:main()
+    try:finish_preferences() if '--finish-preferences' in sys.argv else main()
     except Exception as error:
-        print('STOP: '+json.dumps(sanitized(error),sort_keys=True)+'. No password was rotated; rerun to reconcile committed steps.',file=sys.stderr)
+        print('STOP: '+json.dumps(sanitized(error),sort_keys=True)+'. Committed steps are retained; if administrative rotation ran, use the new administrative password on resume. Existing runtime passwords are preserved.',file=sys.stderr)
         raise SystemExit(2)

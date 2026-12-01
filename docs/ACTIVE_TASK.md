@@ -1,5 +1,7 @@
 # Active Task — PlateCoach
 
+2026-12-01 hosted completion: connected Supabase read-only query confirms PG17.12, exact seven baseline plus pinned demo/personal migrations, 13,648 serving foods, two @platecoach.com accounts and missing preference roles/table. Fixed committed-history validator to recognize exact reviewed additions; unknown/tampered rows rejected. Existing private configurator now supports --finish-preferences for pinned migration, initial restricted login, authorized admin rotation, preserved reader password, authenticated synthetic-account grants and merging only needed Render settings. 16 focused tests passed; private execution pending.
+
 2026-12-01 personal A/B follow-up: restored consent hydration, actual response-count progress and optional continuation; hosted provider now reuses measured ingredient-reviewed USDA assemblies. Render read-only environment inspection confirmed nutrition URL/CA present but preference-writer and recommendation-reader URLs absent. Existing CA is reused for both restricted pools. 19 focused backend tests and frontend build passed. Two-account hosted verification awaits only existing missing secrets/test-account sign-in; no new pilot, migration, model research or blanket enrollment.
 
 ## Focused UI and refresh stability — 2026-12-01

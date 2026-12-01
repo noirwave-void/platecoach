@@ -140,8 +140,21 @@ def committed_runtime_baseline(db,migrations,*,preferences=False):
     expected=[(v,n,PINS[n]) for v,n,_ in migrations]
     actual=db.execute('select version,name,sha256 from platecoach_migrations.applied order by version').fetchall()
     eighth=preference_migration() if preferences else None
-    applied=bool(eighth and actual==expected+[(eighth[0],eighth[1],PREFERENCE_SHA)])
-    require(actual==expected or applied,'Committed migration hashes/history differ from approved baseline.')
+    additions={}
+    demo=demo_migration()
+    additions[demo[0]]=(demo[0],demo[1],DEMO_SHA)
+    personal_name='202612010001_personal_meal_client_identity.sql'
+    personal_sha='8d9009e8403778d9774d504c44d9adbde26186f1c0dd8d20b997af0386d43c1f'
+    require(hashlib.sha256((ROOT/'supabase/migrations'/personal_name).read_bytes()).hexdigest()==personal_sha,
+            'Reviewed personal-storage migration hash differs.')
+    additions['202612010001']=('202612010001',personal_name,personal_sha)
+    if eighth:additions[eighth[0]]=(eighth[0],eighth[1],PREFERENCE_SHA)
+    core={row[0]:row for row in expected}
+    require(len(actual)==len({row[0] for row in actual}) and
+            all(row in actual for row in expected) and
+            all(row==core.get(row[0],additions.get(row[0])) for row in actual),
+            'Committed migration hashes/history differ from approved baseline and reviewed additions.')
+    applied=bool(eighth and additions[eighth[0]] in actual)
     versions=[(r[0],) for r in actual]
     require(history(db)==versions,'Hosted and private migration histories disagree.')
     recorded=db.execute('select target_ref,schema_sha256 from platecoach_migrations.deployment where singleton').fetchone()
@@ -164,6 +177,7 @@ def deploy_preferences(db,migrations,password):
                 'Untracked preference objects exist; no adoption or password reset allowed.')
         monitoring=monitoring_checks(db)
         require(not monitoring['blockers'] and not monitoring['other_view_blockers'],'Pre-deployment inherited-access checks failed.')
+        db.execute("set local createrole_self_grant='set'")
         db.execute(eighth[2])
         db.execute('create role platecoach_preference_writer login noinherit nosuperuser nobypassrls nocreaterole nocreatedb noreplication')
         db.execute('grant platecoach_preference_runtime to platecoach_preference_writer with inherit false, set true, admin false')
