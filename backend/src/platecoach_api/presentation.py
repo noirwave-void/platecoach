@@ -119,9 +119,10 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
         eligible=[f for f in featured if pattern in f['dietaryPatterns']]
         candidates=[Candidate(FoodBasis(f['id'],f['description'],Decimal(100),'g',
             dict(zip(NUTRIENTS,(Decimal(str(f['nutrition'][k])) for k in ('calories','protein','carbohydrates','fat')))),
-            f['sourceKey'],'usda-final-v1'),Decimal(f.get('portionGrams',100))*Decimal(str(getattr(request,'portion_scale',1))),'g',
-            dietary_tags=frozenset(f['dietaryPatterns']),allergen_evidence_known=False,ingredient_evidence_known=False) for f in eligible]
-        return candidates,{'targets':target_values,'consumed':totals,'required_dietary_tags':[pattern]}
+            f['sourceKey'],'usda-final-v1'),Decimal(f.get('portionGrams',100))*Decimal(str(1 if getattr(request,'adaptive_portions',False) else getattr(request,'portion_scale',1))),'g',
+            dietary_tags=frozenset(f['dietaryPatterns']),allergen_evidence_known=False,ingredient_evidence_known=False,
+            portion_scales=tuple(Decimal(i)/20 for i in range(5,31)) if getattr(request,'adaptive_portions',False) else ()) for f in eligible]
+        return candidates,{'targets':target_values,'consumed':totals,'required_dietary_tags':[pattern], 'excluded_allergens':session.get('excludedAllergens',[]), 'excluded_ingredients':session.get('excludedIngredients',[])}
     service=PreferenceService(provider,store,mode='experimental_beta',
         grants={SUBJECT:Grant('owner-authorized-synthetic-presentation',True)})
     personal_service=PreferenceService(provider,store,mode='disabled',grants={})
@@ -175,14 +176,16 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
                 'directional':outcomes['prefer_a']+outcomes['prefer_b']}
     def question_still_eligible(current):
         if not current:return False
-        base=by_id.get(current['a']['id'])
-        if base is None:return False
         context=current['context']
-        request=SimpleNamespace(local_date=date.fromisoformat(context['local_date']),occasion=context['occasion'],
-            portion_scale=float(current['a']['quantity'])/base.get('portionGrams',100))
-        candidates,nutrition_context=provider(SUBJECT,request)
-        eligible={row['candidate_id'] for row in prepare_candidates(candidates,**nutrition_context,occasion=request.occasion)}
-        return all(current[side]['id'] in eligible for side in ('a','b'))
+        for side in ('a','b'):
+            card=current[side];base=by_id.get(card['id'])
+            if base is None:return False
+            request=SimpleNamespace(local_date=date.fromisoformat(context['local_date']),occasion=context['occasion'],
+                portion_scale=float(card['quantity'])/base.get('portionGrams',100))
+            candidates,nutrition_context=provider(SUBJECT,request)
+            eligible={row['candidate_id'] for row in prepare_candidates(candidates,**nutrition_context,occasion=request.occasion)}
+            if card['id'] not in eligible:return False
+        return True
     class StartSession(BaseModel):
         continue_session:bool=False
     @app.post('/demo/personalization/start',dependencies=[Depends(local_only)])
@@ -197,7 +200,8 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
     class CoachRequest(BaseModel):
         local_date:date
         occasion:str='lunch'
-        portion_scale:float=Field(default=1,ge=.5,le=1.5,allow_inf_nan=False)
+        portion_scale:float=Field(default=1,ge=.25,le=1.5,allow_inf_nan=False)
+        adaptive_portions:bool=False
         personalize:bool=False
         dietary_pattern:str|None=None
     @app.post('/demo/coach',dependencies=[Depends(local_only)])
@@ -206,7 +210,7 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
         personal=personal_context()
         if personal:body.personalize=False
         request=SimpleNamespace(local_date=body.local_date,occasion=body.occasion,time_zone='UTC',dietary_preferences=[],
-                                portion_preference=None,portion_scale=body.portion_scale,collect_preference=body.personalize)
+                                portion_preference=None,portion_scale=body.portion_scale,adaptive_portions=body.adaptive_portions,collect_preference=body.personalize)
         with store.transaction(SUBJECT):
             if not personal and not store.get(SUBJECT).consent_receipt:service.initialize(SUBJECT)
             pattern=normalize_pattern((store.read('session') or {}).get('dietaryPattern'))
@@ -239,8 +243,7 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
                     card={'name':f['description'],'nutrients':row['nutrients']}
                     row['preference_score']=float(vector(card)@np.array(weights))
             for row in result['recommendations']:
-                row['food']={**by_id[row['candidate_id']],'portionScale':body.portion_scale}
-                row['quantity']=by_id[row['candidate_id']]['portionGrams']*body.portion_scale
+                row['food']={**by_id[row['candidate_id']],'portionScale':float(row['quantity'])/by_id[row['candidate_id']]['portionGrams']}
             return result
     class Feedback(BaseModel):
         presentation_id:str

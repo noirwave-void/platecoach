@@ -26,6 +26,17 @@ class Candidate:
     ingredients: frozenset[str] = frozenset()
     allergen_evidence_known: bool = True
     ingredient_evidence_known: bool = True
+    portion_scales: tuple[Decimal, ...] = ()
+
+
+def nutrition_loss(nutrients, remaining):
+    """Planning objective, not a clinical score or model confidence."""
+    if remaining is None:return 0.0
+    n={k:float(v) for k,v in nutrients.items()};r={k:float(v) for k,v in remaining.items()}
+    deficit=lambda k,f:max(0,r[k]-n[k])/max(r[k],f)
+    excess=lambda k,f:min(2,max(0,n[k]-max(0,r[k]))/max(abs(r[k]),f))
+    return (.55*deficit('protein_g',25)+.35*deficit('calories_kcal',1)
+            +.05*excess('carbohydrate_g',50)+.04*excess('fat_g',20)+.01*excess('protein_g',25))
 
 
 def prepare_candidates(candidates: Iterable[Candidate], *,
@@ -59,20 +70,29 @@ def prepare_candidates(candidates: Iterable[Candidate], *,
         occasions = {value.casefold() for value in candidate.supported_occasions}
         if occasion and occasions and occasion.casefold() not in occasions:
             continue
-        try:
-            nutrients = scale_food(food, candidate.quantity, candidate.unit)
-        except ValueError:
-            continue
-        # No universal meal split is assumed. When a daily target exists,
-        # candidates exceeding any remaining nutrient are ineligible.
-        if remaining is not None and any(nutrients[key] > remaining[key] for key in NUTRIENTS):
-            continue
+        choices=[]
+        for multiplier in candidate.portion_scales or (Decimal(1),):
+            try:
+                multiplier=_decimal(multiplier,'portion scale')
+                if multiplier<=0:continue
+                quantity=candidate.quantity*multiplier
+                nutrients=scale_food(food,quantity,candidate.unit)
+            except ValueError:continue
+            # Daily calorie budget is a planning guardrail; macros are objectives.
+            if nutrients['calories_kcal']<=0:continue
+            if remaining is not None and (remaining['calories_kcal']<=0 or nutrients['calories_kcal']>remaining['calories_kcal']):continue
+            choices.append((nutrition_loss(nutrients,remaining),abs(multiplier-1),quantity,nutrients,multiplier))
+        if not choices:continue
+        loss,_,quantity,nutrients,multiplier=min(choices,key=lambda item:item[:2])
         rows.append({
             "feature_schema_version": FEATURE_SCHEMA_VERSION,
             "candidate_id": food.food_id,
             "occasion": occasion,
             "nutrients": nutrients,
             "remaining_nutrients": remaining,
+            "quantity": quantity,"unit":candidate.unit,"portion_multiplier":multiplier,
+            "nutrition_loss":loss,"nutrition_tier":int(loss/.2),
+            "macro_deviations":{k:max(Decimal(0),nutrients[k]-max(Decimal(0),remaining[k])) for k in NUTRIENTS if k!='calories_kcal'} if remaining is not None else {},
             "preference_match_count": len(preferred.intersection(tags)),
             "source_id": food.source_id,
             "source_version": food.source_version,
@@ -91,7 +111,7 @@ def deterministic_fallback(features: Sequence[Mapping[str, object]]) -> list[dic
         preference = int(row["preference_match_count"])
         # Preference match is explicit user control; the simple tie-break
         # favors protein density when calories are comparable.
-        return (-preference, kcal, -(protein / max(kcal, Decimal(1))), str(row["candidate_id"]))
+        return (-preference, float(row.get("nutrition_loss",0)), kcal, -(protein / max(kcal, Decimal(1))), str(row["candidate_id"]))
 
     ranked = sorted(features, key=key)
     return [{**row, "rank_position": index, "ranking_mode": "deterministic_fallback"}

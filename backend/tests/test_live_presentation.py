@@ -61,7 +61,7 @@ def test_live_auth_and_temporary_account_workflows():
         stage='nutrition limits'
         result=call('POST',api+'/demo/coach',headers=headers(a['token']),body={'local_date':'2026-11-30','dietary_pattern':'non_vegetarian','portion_scale':.5})
         for row in result['recommendations']:
-            for nutrient,target,source in [('calories_kcal','calorieTarget','calories'),('protein_g','proteinG','protein'),('carbohydrate_g','carbohydrateG','carbohydrates'),('fat_g','fatG','fat')]:
+            for nutrient,target,source in [('calories_kcal','calorieTarget','calories')]:
                 if row['nutrients'][nutrient]>state['targets'][target]-1.18*food['nutrition'][source]+.001:raise AssertionError('Recommendation exceeds remaining target')
         checks.append('real food snapshot, weight/workout persistence, portions and remaining targets')
         stage='token refresh'
@@ -131,3 +131,34 @@ def test_live_synthetic_learning_idempotency_and_cors():
     if call('POST','/demo/coach',body)['learning']['choices']!=0:raise AssertionError('Synthetic model cleanup failed')
     call('PUT','/demo/session',{'dietaryPattern':'non_vegetarian','meals':[],'profile':{},'profileComplete':False})
     print(json.dumps({'live_synthetic':{'choices':3,'duplicates_ignored':3,'ranking_changed':changed,'cross_session_isolation':True,'model_reset':True,'canonical_cors_and_alias_redirect':True,'unknown_origin_denied':True}}))
+
+
+@pytest.mark.skipif(os.getenv('PLATECOACH_LIVE_SPRINT')!='1',reason='Explicit live synthetic-session opt-in required')
+def test_live_flexible_macro_constraints():
+    api='https://platecoach-api.onrender.com'
+    headers={'X-PlateCoach-Demo':'synthetic-presentation','X-PlateCoach-Session':secrets.token_urlsafe(32)}
+    def call(method,path,body=None):
+        response=requests.request(method,api+path,headers=headers,json=body,timeout=(10,90))
+        assert response.status_code==200,f'Live constraint check HTTP {response.status_code}'
+        return response.json()
+    body={'local_date':'2026-12-01','adaptive_portions':True,'personalize':True}
+    state={'dietaryPattern':'vegan','meals':[],'targets':{'calorieTarget':1100,'proteinG':115,'carbohydrateG':5,'fatG':68}}
+    report={}
+    for pattern,count in [('vegan',7),('vegetarian',11),('eggetarian',14),('non_vegetarian',18)]:
+        state['dietaryPattern']=pattern;call('PUT','/demo/session',state)
+        result=call('POST','/demo/coach',body)
+        assert len(result['recommendations'])==count
+        for row in result['recommendations']:
+            assert pattern in row['food']['dietaryPatterns']
+            assert row['nutrients']['calories_kcal']<=1100 and .25<=row['food']['portionScale']<=1.5
+            assert abs(row['quantity']*row['food']['nutrition']['protein']/100-row['nutrients']['protein_g'])<1e-7
+        report[pattern]=count
+    state['targets'].update(proteinG=0,carbohydrateG=0,fatG=0);call('PUT','/demo/session',state)
+    assert call('POST','/demo/coach',body)['recommendations']
+    state['targets']['calorieTarget']=0;call('PUT','/demo/session',state)
+    exhausted=call('POST','/demo/coach',body)
+    assert not exhausted['recommendations'] and not exhausted['presentation']
+    state['targets']['calorieTarget']=1100;state['excludedAllergens']=['soy'];call('PUT','/demo/session',state)
+    assert not call('POST','/demo/coach',body)['recommendations']
+    call('DELETE','/demo/model');call('PUT','/demo/session',{'dietaryPattern':'vegan','meals':[]})
+    print(json.dumps({'live_flexible_macros':report,'zero_macros_return_meals':True,'zero_calories_stop':True,'unknown_allergen_denied':True}))

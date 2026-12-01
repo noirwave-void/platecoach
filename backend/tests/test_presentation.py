@@ -175,3 +175,34 @@ def test_changed_diet_replaces_ineligible_question_without_counting_an_answer(mo
         assert current['presentation']['id']!=question['id']
         assert all('chicken' not in current['presentation'][side]['name'].lower() for side in ('a','b'))
         assert all('chicken' not in row['display_name'].lower() for row in current['recommendations'])
+
+
+@pytest.mark.parametrize('pattern,count',[('vegan',7),('vegetarian',11),('eggetarian',14),('non_vegetarian',18)])
+def test_real_meals_with_conflicting_macros_and_adaptive_portions(monkeypatch,tmp_path,pattern,count):
+    monkeypatch.setenv('PLATECOACH_DEMO','1')
+    with TestClient(create_demo_app(tmp_path/'adaptive.db')) as client:
+        state={'dietaryPattern':pattern,'targets':{'calorieTarget':1100,'proteinG':115,'carbohydrateG':5,'fatG':68},'meals':[]}
+        assert client.put('/demo/session',json=state,headers=HEADERS).status_code==200
+        body={'local_date':'2026-12-01','personalize':True,'adaptive_portions':True}
+        result=client.post('/demo/coach',json=body,headers=HEADERS).json()
+        assert len(result['recommendations'])==count and result['presentation']
+        for row in result['recommendations']:
+            assert pattern in row['food']['dietaryPatterns']
+            assert .25<=row['food']['portionScale']<=1.5
+            assert row['nutrients']['calories_kcal']<=1100
+            assert row['quantity']==pytest.approx(row['food']['portionGrams']*row['food']['portionScale'])
+            assert row['nutrients']['protein_g']==pytest.approx(row['quantity']/100*row['food']['nutrition']['protein'])
+        for side in ('a','b'):
+            card=result['presentation'][side]
+            row=next(r for r in result['recommendations'] if r['candidate_id']==card['id'])
+            assert float(card['quantity'])==pytest.approx(row['quantity'])
+        # Both independently adapted question portions remain valid on submission.
+        answer=client.post('/demo/feedback',json={'presentation_id':result['presentation']['id'],'outcome':'prefer_a'},headers=HEADERS)
+        assert answer.status_code==200,answer.text
+        state['targets'].update(calorieTarget=0)
+        client.put('/demo/session',json=state,headers=HEADERS)
+        exhausted=client.post('/demo/coach',json=body,headers=HEADERS).json()
+        assert exhausted['recommendations']==[] and exhausted['presentation'] is None
+        state['targets']['calorieTarget']=1100;state['excludedAllergens']=['soy']
+        client.put('/demo/session',json=state,headers=HEADERS)
+        assert not client.post('/demo/coach',json=body,headers=HEADERS).json()['recommendations']

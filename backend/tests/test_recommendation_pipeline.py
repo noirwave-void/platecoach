@@ -58,3 +58,26 @@ def test_external_training_examples_require_explicit_semantics_and_reject_workou
     with pytest.raises(ValueError, match="rights audit"):
         training_example(source_user_key="u", candidate_id="c", label=1, label_semantics="rating",
                          source_version="v1", timestamp="2026-01-01T00:00:00Z", features={})
+
+
+@pytest.mark.parametrize('macros',[(115,5,68),(115,0,0),(-10,-50,-20),(300,400,200)])
+def test_macros_are_objectives_not_eligibility_vetoes(macros):
+    rows=prepare_candidates([candidate('tofu',tags=('vegan',))],targets=dict(zip(NUTRIENTS,[1100,*[max(0,m) for m in macros]])),consumed=dict(zip(NUTRIENTS,[0,*[max(0,-m) for m in macros]])),required_dietary_tags=['vegan'])
+    assert len(rows)==1
+    assert rows[0]['macro_deviations']['carbohydrate_g']==max(0,20-max(0,macros[1]))
+
+@pytest.mark.parametrize('calories',[0,-100,10])
+def test_exhausted_or_too_small_calorie_budget_never_forces_a_meal(calories):
+    from dataclasses import replace
+    food=replace(candidate('tofu'),portion_scales=(Decimal('.25'),Decimal(1),Decimal('1.5')))
+    assert not prepare_candidates([food],targets=dict(zip(NUTRIENTS,[max(0,calories),115,5,68])),consumed=dict(zip(NUTRIENTS,[max(0,-calories),0,0,0])))
+
+def test_adaptive_portion_and_unknown_allergen_evidence_remain_consistent():
+    from dataclasses import replace
+    food=replace(candidate('tofu',tags=('vegan',)),portion_scales=(Decimal('.25'),Decimal('.5'),Decimal(1),Decimal('1.5')))
+    context=dict(targets=dict(zip(NUTRIENTS,[110,115,0,0])),consumed=dict.fromkeys(NUTRIENTS,0))
+    row=prepare_candidates([food],**context)[0]
+    assert row['quantity']==50 and row['nutrients']['calories_kcal']==100
+    assert row['nutrients']['protein_g']==5
+    assert not prepare_candidates([replace(food,allergen_evidence_known=False)],**context,excluded_allergens=['soy'])
+    assert not prepare_candidates([replace(food,dietary_tags=frozenset())],**context,required_dietary_tags=['vegan'])

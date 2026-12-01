@@ -97,10 +97,9 @@ class PreferenceService:
         display_names={c.food.food_id:c.food.name for c in candidates}
         deterministic=[{**row,'display_name':display_names[row['candidate_id']]} for row in deterministic]
         names = {c.food.food_id:c.food.name for c in candidates}
-        portions={c.food.food_id:(str(c.quantity),c.unit) for c in candidates}
         cards = {r['candidate_id']:{'id':r['candidate_id'], 'name':names[r['candidate_id']],
                     'version':str(r['source_version']), 'source':r['source_id'],
-                    'quantity':portions[r['candidate_id']][0],'unit':portions[r['candidate_id']][1],
+                    'quantity':str(r['quantity']),'unit':r['unit'],
                     'quantity_nutrients':{k:float(v) for k,v in r['nutrients'].items()},
                     'nutrients':{k:float(v) for k,v in r['nutrients'].items()}} for r in rows}
         result = {'recommendations':deterministic, 'mode':'disabled', 'fallback':'deterministic',
@@ -134,7 +133,7 @@ class PreferenceService:
             if scores is None and result['fallback']!='inference_unavailable':
                 result['fallback']='insufficient_evidence'
             if self.mode=='experimental_beta' and scores:
-                ranked=sorted(deterministic,key=lambda row:(-scores[row['candidate_id']],row['rank_position']))
+                ranked=sorted(deterministic,key=lambda row:(row.get('nutrition_tier',0),-scores[row['candidate_id']],row['rank_position']))
                 result['recommendations']=[{**row,'rank_position':j+1,'ranking_mode':'experimental_pairwise'} for j,row in enumerate(ranked)]
             if len(cards)>=2 and getattr(request,'collect_preference',True):
                 import random
