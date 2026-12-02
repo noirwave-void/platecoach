@@ -239,12 +239,19 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
             result['learning']={'version':state.version,'choices':model.get('directional_support',0),
                 'converged':model.get('converged'),'weight_norm':sum(w*w for w in (weights or []))**.5,
                 'gradient_max':model.get('gradient_max'),'synthetic_only':not personal,'collection_enabled':not personal}
+            result['learning']['response_history']=[{'index':i+1,'outcome':e['response'],
+                'prediction_a':e.get('probability_a'),'ranking_version':e.get('applied_version')}
+                for i,e in enumerate(state.events)]
             if weights:
                 import numpy as np
                 for row in result['recommendations']:
                     f=by_id[row['candidate_id']]
                     card={'name':f['description'],'nutrients':row['nutrients']}
                     row['preference_score']=float(vector(card)@np.array(weights))
+            if result.get('presentation'):
+                result['learning']['current_prediction_a']=result['presentation'].get('probability_a')
+            result['learning']['score_history']=[{'index':i+1,'score':float(e['model_score'])}
+                for i,e in enumerate(state.events) if e.get('model_score') is not None]
             for row in result['recommendations']:
                 row['food']={**by_id[row['candidate_id']],'portionScale':float(row['quantity'])/by_id[row['candidate_id']]['portionGrams']}
             return result
@@ -267,6 +274,18 @@ def create_demo_app(database=None, *, repository=None, catalogue_data=None, host
             try:result=service.feedback(SUBJECT,body.presentation_id,body.outcome)
             except (KeyError,ValueError):
                 raise HTTPException(409,{'code':'expired','message':'This question expired. Load a replacement; no answer was recorded.'}) from None
+            if body.outcome in ('prefer_a','prefer_b'):
+                presentation=store.get(SUBJECT).presentations[body.presentation_id]
+                try:
+                    from platecoach_ml.pairwise import vector
+                    import numpy as np
+                    current=store.get(SUBJECT).model or {}
+                    w=np.asarray(current.get('weights') or [],dtype=float)
+                    if w.shape==(68,):
+                        difference=vector(presentation['a'])-vector(presentation['b'])
+                        result['model_score']=float(difference@w)
+                except (ValueError,KeyError,TypeError):
+                    pass
             saved['completed'].append({'id':body.presentation_id,'outcome':body.outcome});saved['current']=None
             store.write('personalization',saved)
             return {**result,'session':progress_summary(saved)}
