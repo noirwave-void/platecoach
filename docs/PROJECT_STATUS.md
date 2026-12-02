@@ -475,3 +475,7 @@ ML-13 connected Coach preference controls to authenticated APIs with in-memory t
 ## ML-14 hosted readiness, 2026-11-29
 
 ML-14 wired Supabase sign-in/session restoration/refresh, removed the local token connector, bound pending UI actions to account identity and composed durable preferences through the existing restricted runtime pools and catalogue repository. Default mode remains disabled. Reused pending-ml12.json for the eighth-migration handoff. Actual results: 38 frontend tests, build/typecheck passed; full backend 228 passed / 35 opt-in skips / 3 existing warnings; local PG17 eight-migration, two-owner RLS, HTTP restart and SDK refresh/browser flow passed. Hosted credentials were absent, so live compatibility remains pending. Exact configuration and owner-run verification in docs/03-engineering-feasibility/ML14_READINESS.md.
+
+
+## 2026-12-02 login loading refinement
+Dashboard-shaped responsive skeleton replaces full-page login wait; early backend warm-up, immediate auth callback restoration, accurate persistent-storage banner, and no hydration-only account rewrite. Frontend 65 tests and focused backend 19 tests passed (one existing Starlette warning); production build passed. Hosted preference migration and restricted roles are present, but new vault passwords have not been activated and hosted ML/restart tests remain pending. Secret transfer through command output was blocked by automatic review; no credential mutation occurred. Next: secure direct credential configuration and live personal-account verification.

@@ -1,8 +1,9 @@
+import AccountLoading from './AccountLoading.jsx';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {accountProvider,initialAuthCallbackError} from './AccountSession.jsx';
 import {BrandMark} from './PrototypeShell.jsx';
 import GoogleSignInButton from './GoogleSignInButton.jsx';
-import {accountRequest} from '../api/demo.js';
+import {accountRequest,warmBackend} from '../api/demo.js';
 import {oauthCallbackError,clearAuthCallback} from '../lib/accountOnboarding.js';
 
 export default function PersonalJourney({children}){
@@ -10,11 +11,12 @@ export default function PersonalJourney({children}){
   const [register,setRegister]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const locked=useRef(false);
   useEffect(()=>{
+    warmBackend().catch(()=>{});
     let live=true,changed=false;
     const callbackError=initialAuthCallbackError||oauthCallbackError(location.href);
     if(callbackError)setError(callbackError);
     if(!accountProvider){setReady(true);return;}
-    const unsubscribe=accountProvider.subscribe(value=>{changed=true;if(live)setSession(value);});
+    const unsubscribe=accountProvider.subscribe(value=>{changed=true;if(live){setSession(value);setReady(true);}});
     accountProvider.session().then(value=>{if(live&&!changed)setSession(value);}).catch(()=>{
       if(live)setError('Your sign-in link expired or the session could not be restored. Please sign in again.');
     }).finally(()=>{if(live){clearAuthCallback();setReady(true);}});
@@ -27,7 +29,7 @@ export default function PersonalJourney({children}){
     try{await accountProvider.signOut();setSession(null);location.assign('/?journey=welcome');}
     catch{setError('Sign-out could not be completed. Try again.');}finally{locked.current=false;setBusy(false);}
   }
-  if(!ready)return <div className="personal-entry"><p role="status">Restoring your account…</p></div>;
+  if(!ready)return <AccountLoading/>;
   if(session)return <>{error&&<p className="demo-error" role="alert">{error}</p>}{children({userId,request,signOut,signingOut:busy})}</>;
   return <div className="prototype-app personal-entry"><main className="personal-entry-card"><a href="/?journey=welcome" className="journey-back">← Welcome & sample week</a><BrandMark/><p className="eyebrow">YOUR OWN JOURNEY</p><h1>{register?'Create your account.':'Welcome back.'}</h1><p>{register?'A fresh start with your own goals. Sample meals, workouts and learned preferences stay in the demo.':'Sign in to return to your own dashboard.'}</p>
     <GoogleSignInButton provider={accountProvider} onError={setError} disabled={busy} onBusyChange={setBusy}/><div className="auth-divider">or continue with email</div>

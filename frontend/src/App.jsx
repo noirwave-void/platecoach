@@ -1,3 +1,4 @@
+import AccountLoading from './components/AccountLoading.jsx';
 import { useEffect, useMemo, useState, useRef } from "react";
 import DemoCoach from "./components/PremiumCoach.jsx";
 import { ProfileOverview, ProfileEditor, TrainingView } from "./components/PremiumPages.jsx";
@@ -60,17 +61,20 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
   const [personalDurable,setPersonalDurable]=useState(false);
   const [connectionError,setConnectionError]=useState("");
   const writes=useRef(Promise.resolve());
+  const restoredSession=useRef(null);
   useEffect(()=>{
     if (!PRESENTATION) return;
     let active=true;
     Promise.all([request("catalogue"),request("session"),request("storage").catch(()=>({personal_storage:'temporary'}))]).then(([catalogue,saved,storage])=>{
       if(!active)return;
-      setPersonalDurable(storage.personal_storage==="postgres");setDemoFoods(catalogue.foods);setSession(!showWelcome&&saved?{...hydrateSession(saved,emptySession(personal)),dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal));setDemoReady(true);setSync(personal?(storage.personal_storage==="postgres"?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);
+      const restored=!showWelcome&&saved?{...hydrateSession(saved,emptySession(personal)),dietaryPattern:normalizeDietaryPattern(saved.dietaryPattern)}:emptySession(personal);
+      restoredSession.current=restored;
+      setPersonalDurable(storage.personal_storage==="postgres");setDemoFoods(catalogue.foods);setSession(restored);setDemoReady(true);setSync(personal?(storage.personal_storage==="postgres"?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);
     }).catch(e=>{if(active)setConnectionError(e.message);});
     return ()=>{active=false;};
   },[]);
   useEffect(()=>{
-    if(!PRESENTATION||!demoReady)return;
+    if(!PRESENTATION||!demoReady||session===restoredSession.current)return;
     setSync("Saving…");
     writes.current=writes.current.catch(()=>{}).then(()=>request("session",{method:"PUT",body:JSON.stringify(session)})).then(()=>{setSync(personal?(personalDurable?"Saved to account":"Saved · temporary account"):DEMO_STORAGE_LABEL);setConnectionError("");});
     writes.current.catch(e=>{setConnectionError(e.message);setSync("Save pending · retry a change");});
@@ -144,16 +148,16 @@ function DemoApp({personal=false,request=demoRequest,signOut,signingOut=false}) 
   function addWeight() { setShowActions(false); setWeightDraft({ entry: null }); }
   function addWorkout() { setShowActions(false); setWorkoutDraft({ entry: null }); }
 
-  if(PRESENTATION&&!demoReady&&!showWelcome)return <div className="prototype-app demo-welcome"><a className="journey-back" href="/?journey=welcome">← Welcome & sample week</a>{personal&&<button className="button button--outline" onClick={signOut} disabled={signingOut}>Sign out</button>}<p className="eyebrow">{personal?"YOUR ACCOUNT":"PLATECOACH PRESENTATION"}</p><h1>{connectionError?"Let’s reconnect.":"Preparing your plate…"}</h1><p role={connectionError?"alert":"status"}>{connectionError||"Preparing the server and real USDA catalogue. The free backend may take up to two minutes to wake; please keep this page open."}</p>{connectionError&&<button className="button button--primary" onClick={()=>location.reload()}>Reconnect</button>}</div>;
+  if(PRESENTATION&&!demoReady&&!showWelcome)return <AccountLoading error={connectionError} onRetry={()=>location.reload()} onSignOut={personal?signOut:undefined}/>;
   if(PRESENTATION&&!personal&&(showWelcome||!session.profileComplete)&&!setup)return <div className="prototype-app demo-welcome"><span className="demo-pill">ISOLATED DEMONSTRATION · USE SYNTHETIC DATA</span><h1>Eat with intention.<br/><em>Get better with every choice.</em></h1><p>Your nutrition, your training, a coach that learns your taste. Explore a populated sample week, or start fresh with your own account.</p><div className="demo-welcome-actions"><button className="button button--primary" disabled={!demoReady} onClick={()=>{history.replaceState(null,"","/?journey=demo");setShowWelcome(false);setSession(sampleWeek(demoFoods));}}>Explore the sample week →</button><button className="button button--outline" onClick={()=>leaveDemo("personal")}>Start my own journey</button></div><div className="demo-welcome-facts"><span><b>{demoReady?demoFoods.length.toLocaleString():"Loading catalogue…"}</b> {demoReady?"real USDA foods":"Demo backend may be waking up"}</span><span><b>Individual ML</b> learns from your choices</span><span><b>{HOSTED_PRESENTATION?"Isolated demo":"Local & durable"}</b> {HOSTED_PRESENTATION?"temporary · resets on restart":"no hosted setup required"}</span></div>{connectionError&&<div className="request-error" role="alert"><p>{connectionError}</p><button className="button button--outline" onClick={()=>location.reload()}>Retry connection</button></div>}<small>Alex is a synthetic participant. Sample logs demonstrate the interface; nutritional values come from the validated USDA catalogue.</small></div>;
   if (!session.profileComplete || setup) {
     const flow = setup || { step: 1, editing: false, draft: { profile: { ...session.profile }, activityId: session.activityId, goalId: session.goalId, dietaryPattern:normalizeDietaryPattern(session.dietaryPattern) } };
     const draft = { ...flow.draft.profile, ...flow.draft };
-    return <div className="prototype-app prototype-app--setup">{PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>Your account · temporary storage · may reset after restart</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}<SetupFlow personal={personal} step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => {try{if(step>flow.step&&flow.step===1)validateOnboardingDetails(flow.draft.profile);setSetup(current => ({ ...(current || flow), step, error: "" }));}catch(error){setSetup(current=>({...current||flow,error:error.message}));}}} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
+    return <div className="prototype-app prototype-app--setup">{PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>{personalDurable?"Your account · saved securely":"Your account · temporary storage · may reset after restart"}</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}<SetupFlow personal={personal} step={flow.step} draft={draft} editing={flow.editing} error={flow.error} onChange={updateSetup} onStep={step => {try{if(step>flow.step&&flow.step===1)validateOnboardingDetails(flow.draft.profile);setSetup(current => ({ ...(current || flow), step, error: "" }));}catch(error){setSetup(current=>({...current||flow,error:error.message}));}}} onFinish={() => finishSetup(true)} onSkip={() => finishSetup(false)} onCancel={() => setSetup(null)}/></div>;
   }
 
   return <div className="prototype-app">
-    {PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>Your account · temporary storage · may reset after restart</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}
+    {PRESENTATION&&(personal?<aside className="demo-mode-banner" aria-label="Personal account"><span>{personalDurable?"Your account · saved securely":"Your account · temporary storage · may reset after restart"}</span><button className="button button--outline button--small" disabled={signingOut} onClick={exitAccount}>Sign out</button></aside>:<DemoModeBanner/>)}
     <div className="app-backdrop" aria-hidden="true"/>
     {connectionError&&<div className="demo-error" role="alert">{connectionError} <button className="button button--small button--outline" onClick={()=>{writes.current=request("session",{method:"PUT",body:JSON.stringify(session)}).then(()=>{setSync(personal?"Saved · temporary account":DEMO_STORAGE_LABEL);setConnectionError("");}).catch(error=>{setConnectionError(error.message);throw error;});writes.current.catch(()=>{});}}>Retry save</button></div>}
     <AppHeader currentPage={({home:"Overview",diary:"Nutrition",coach:"Coach",training:"Training",progress:"Progress",profile:"Profile"})[view]} storageLabel={PRESENTATION?sync:undefined} date={new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`))} profileName={session.profile.name} onEditProfile={() => setView("profile")}/>
